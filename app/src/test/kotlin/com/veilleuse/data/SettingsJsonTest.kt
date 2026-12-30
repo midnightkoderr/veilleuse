@@ -1,11 +1,14 @@
 package com.veilleuse.data
 
 import com.veilleuse.core.AppRule
+import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
 import com.veilleuse.core.BlinkPattern
+import com.veilleuse.core.EdgeShape
 import com.veilleuse.core.KeywordRule
 import com.veilleuse.core.KeywordTarget
 import com.veilleuse.core.LedSettings
+import com.veilleuse.core.LedStyle
 import com.veilleuse.core.QueueMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -18,6 +21,7 @@ class SettingsJsonTest {
             enabled = false,
             defaultColor = -5,
             blink = Blink(BlinkPattern.CUSTOM, 200, 2500),
+            appearance = Appearance(LedStyle.EDGE, 7.3f, 0.1f, 0.2f, -3f, 4f, 5f, 6f, EdgeShape.LEFT_CORNER),
             queueMode = QueueMode.HIGHEST_PRIORITY,
             brightness = 0.5f,
             timeoutMinutes = 0,
@@ -42,5 +46,12 @@ class SettingsJsonTest {
         assertEquals(LedSettings(), ledSettingsFromJson("{}"))
         assertEquals(LedSettings(), ledSettingsFromJson("not json"))
         assertEquals(LedSettings(), ledSettingsFromJson("""{"queueMode":"NOPE","enabled":"?","blink":7}"""))
+    }
+
+    @Test
+    fun `an appearance out of range is limited`() {
+        val json = """{"appearance":{"sizeDp":500,"x":-1,"y":2,"ringStrokeDp":0}}"""
+        val expected = Appearance(sizeDp = 14f, x = 0f, y = 1f, ringStrokeDp = 1f)
+        assertEquals(expected, ledSettingsFromJson(json).appearance)
     }
 }
