@@ -141,6 +141,7 @@ class LedOverlayController(
                     dispatch(Event.NEW_SIGNAL)
                 }
                 conditionsChanged()
+                view?.setAppearance(settings.appearance)
                 view?.setQueue(queue(settings))
             }
         }
@@ -220,6 +221,7 @@ class LedOverlayController(
         if (settings.pocketDetection) guard.start()
 
         val newView = LedView(service) { dispatch(Event.DOUBLE_TAP) }
+        newView.setAppearance(settings.appearance)
         newView.setQueue(queue(settings))
         // Wake the panel only after the black window has been drawn. Otherwise the lock screen
         // flashes first, most visibly on HyperOS. The second call is for systems that don't draw
