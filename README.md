@@ -16,7 +16,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 
 **Colors and rules**
 - Colors extracted from each app's icon, with per-app color and pattern overrides.
-- Contact and keyword rules, held in memory only.
+- Contact and keyword rules, matched against notifications in memory only.
 - Cycling through multiple unread apps, or prioritizing the highest-priority app.
 - Optional low-battery and charging indicators.
 
@@ -27,12 +27,13 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 - Pure black overlay on the lock screen and AOD, with double-tap to wake.
 
 **Setup**
-- A guided checklist for notification access, accessibility overlay, battery optimization exemption, and OEM-specific settings. Optional Shizuku integration is included.
+- A guided checklist for notification access, accessibility overlay, battery optimization exemption, and OEM-specific settings.
 
 ## Privacy
 
 - No `INTERNET` or `ACCESS_NETWORK_STATE` permission is declared.
 - Notification text, titles and contact names are never logged, saved or transmitted. They are processed in memory only.
+- The contact and keyword rules you type yourself are saved on the device, so that they survive a restart.
 - The accessibility service cannot read screen content (`canRetrieveWindowContent="false"`).
 - No Google Play Services or Firebase dependencies.
 
