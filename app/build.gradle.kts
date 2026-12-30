@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "app.veilleuse"
+    namespace = "com.veilleuse"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "app.veilleuse"
+        applicationId = "com.veilleuse"
         minSdk = 33
         targetSdk = 37
         // major * 10000 + minor * 100 + patch

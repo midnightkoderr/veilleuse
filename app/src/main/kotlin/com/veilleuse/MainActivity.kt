@@ -1,4 +1,4 @@
-package app.veilleuse
+package com.veilleuse
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
