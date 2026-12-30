@@ -1,5 +1,6 @@
 package com.veilleuse.ui
 
+import android.graphics.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
+import com.veilleuse.core.BlinkPattern
 import com.veilleuse.core.Box
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
@@ -41,6 +43,8 @@ import kotlinx.coroutines.delay
 class BlinkingLight(firstColors: List<Int>) {
     var colors by mutableStateOf(firstColors)
     var level by mutableFloatStateOf(0f)
+    var pattern by mutableStateOf(BlinkPattern.STEADY)
+    var progress by mutableFloatStateOf(0f)
 }
 
 /**
@@ -56,18 +60,24 @@ fun rememberBlinkingLight(lights: List<Pair<Int, Blink>>, together: Boolean = fa
             val (color, blink) = lights[index]
             if (!together) index = (index + 1) % lights.size
             light.colors = if (together) lights.map { it.first } else listOf(color)
+            light.pattern = blink.pattern
             val start = withFrameMillis { it }
             var elapsed = 0L
             while (elapsed < blink.onMs) {
                 elapsed = withFrameMillis { it } - start
-                light.level = blink.levelAt(elapsed)
+                // Stops just before the end, so that an endless light doesn't flicker.
+                light.level = blink.levelAt(if (blink.endless) minOf(elapsed, blink.onMs - 1L) else elapsed)
+                light.progress = (elapsed.toFloat() / blink.onMs).coerceAtMost(1f)
             }
-            light.level = 0f
+            if (!blink.endless) light.level = 0f
             delay(blink.offMs.toLong())
         }
     }
     return light
 }
+
+fun LightPainter.draw(canvas: Canvas, light: BlinkingLight) =
+    draw(canvas, light.colors, light.level, Point(0f, 0f), light.pattern, light.progress)
 
 /** The shape of this phone, with its own camera hole. */
 @Composable
@@ -112,7 +122,7 @@ fun LightPreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
                 val painter = LightPainter(shown, screen)
                 onDrawBehind {
                     if (look.style == LedStyle.CUTOUT_RING && phone.hole != null) drawCamera(hole)
-                    drawIntoCanvas { painter.draw(it.nativeCanvas, light.colors, light.level, Point(0f, 0f)) }
+                    drawIntoCanvas { painter.draw(it.nativeCanvas, light) }
                 }
             },
     )

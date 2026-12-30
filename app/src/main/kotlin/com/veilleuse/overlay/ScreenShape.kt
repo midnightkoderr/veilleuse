@@ -39,6 +39,7 @@ private fun Display?.shape(width: Float, height: Float, density: Float) = Screen
     height = height,
     density = density,
     cornerRadius = maxOf(
+        publishedCorner,
         this?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0,
         this?.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0,
     ).toFloat(),
@@ -55,7 +56,13 @@ private val publishedHole: Box? by lazy {
     systemProperty("ro.oplus.display.screenhole.positon")?.let(::parseHole)
 }
 
-/** There is no public way to read a property. Without this one, the reported box has to do. */
+/** The same phones report corners without any rounding, but publish it as "102,102,102,102". */
+private val publishedCorner: Int by lazy {
+    val radius = systemProperty("ro.oplus.display.rc.size")?.substringBefore(',')?.trim()?.toIntOrNull()
+    radius?.takeIf { it in 1..500 } ?: 0
+}
+
+/** There is no public way to read a property. Without them, what the phone reports has to do. */
 @SuppressLint("PrivateApi")
 private fun systemProperty(name: String): String? = try {
     Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as? String

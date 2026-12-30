@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import com.veilleuse.core.Appearance
+import com.veilleuse.core.BlinkPattern
 import com.veilleuse.core.LedSignal
 import com.veilleuse.core.Point
 import com.veilleuse.core.burnInShift
@@ -17,7 +18,7 @@ import com.veilleuse.core.levelAt
 import com.veilleuse.core.wandered
 
 /**
- * A black screen with one blinking light that moves on to the next signal after every blink. A ring
+ * A black screen with one blinking light that moves on to the next signal after every blink. A line
  * can also be [split], and then blinks for all signals at once. A [live] view has no background, so
  * that the light can be tried out above whatever is on the screen.
  */
@@ -39,7 +40,7 @@ class LedView(
             invalidate()
         }
 
-    /** Whether the ring shows all signals at once. */
+    /** Whether the light shows all signals at once. */
     var split = false
         set(value) {
             if (value == field) return
@@ -77,8 +78,10 @@ class LedView(
     )
 
     /** Moves on to the next signal. Until the blink is over, every frame requests the next one. */
-    private val startBlink = Runnable {
-        if (queue.isEmpty()) return@Runnable
+    private val startBlink = Runnable { nextBlink() }
+
+    private fun nextBlink() {
+        if (queue.isEmpty()) return
         // Together, all of them follow the most important one.
         index = if (split) 0 else (index + 1) % queue.size
         colors = if (split) queue.map { it.color } else listOf(queue[index].color)
@@ -158,15 +161,23 @@ class LedView(
     }
 
     private fun drawLight(canvas: Canvas) {
-        val signal = queue[index]
+        // Without a pause, the next blink begins in the same frame, or there would be a dark one.
+        if (queue[index].blink.endless && SystemClock.uptimeMillis() - litSince >= queue[index].blink.onMs) nextBlink()
+        val blink = queue[index].blink
         val elapsed = SystemClock.uptimeMillis() - litSince
-        if (elapsed < signal.blink.onMs) {
-            painter().draw(canvas, colors, signal.blink.levelAt(elapsed), shift)
-            postInvalidateOnAnimation()
+        if (elapsed < blink.onMs) {
+            val progress = elapsed.toFloat() / blink.onMs
+            painter().draw(canvas, colors, blink.levelAt(elapsed), shift, blink.pattern, progress)
+            // Nothing changes in a steady light, so it needs no frames until the next one.
+            if (blink.endless && blink.pattern == BlinkPattern.STEADY) {
+                postInvalidateDelayed(blink.onMs - elapsed)
+            } else {
+                postInvalidateOnAnimation()
+            }
         } else {
             // This frame has no light, and no other is drawn until the next blink.
             lit = false
-            postDelayed(startBlink, signal.blink.offMs.toLong())
+            postDelayed(startBlink, blink.offMs.toLong())
         }
     }
 

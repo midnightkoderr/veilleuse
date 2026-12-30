@@ -37,6 +37,7 @@ import com.veilleuse.R
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
 import com.veilleuse.core.BlinkPattern
+import com.veilleuse.core.changedTo
 import kotlin.math.roundToInt
 
 private val Swatches = listOf(
@@ -75,15 +76,10 @@ fun ColorPicker(color: Int, onChange: (Int) -> Unit) {
 @Composable
 fun BlinkEditor(blink: Blink, onChange: (Blink) -> Unit) {
     Chips(BlinkPattern.entries, blink.pattern, { stringResource(it.title) }) { pattern ->
-        onChange(
-            // A short flash is the point of the custom pattern, so start with one.
-            if (pattern == BlinkPattern.CUSTOM && blink.pattern != pattern) {
-                Blink(pattern, onMs = 200, offMs = 2500)
-            } else {
-                blink.copy(pattern = pattern)
-            },
-        )
+        onChange(blink.changedTo(pattern))
     }
+    if (blink.pattern == BlinkPattern.STEADY) Note(R.string.steady_text)
+    if (blink.pattern > BlinkPattern.STEADY) Note(R.string.moving_text)
     val milliseconds: @Composable (Float) -> String = { stringResource(R.string.milliseconds, it.roundToInt()) }
     SliderRow(R.string.blink_on, blink.onMs.toFloat(), 50f..5000f, 50f, milliseconds) {
         onChange(blink.copy(onMs = it.roundToInt()))
@@ -99,6 +95,11 @@ private val BlinkPattern.title: Int
         BlinkPattern.BREATHING -> R.string.pattern_breathing
         BlinkPattern.HEARTBEAT -> R.string.pattern_heartbeat
         BlinkPattern.CUSTOM -> R.string.pattern_custom
+        BlinkPattern.STEADY -> R.string.pattern_steady
+        BlinkPattern.SPINNER -> R.string.pattern_spinner
+        BlinkPattern.ORBIT -> R.string.pattern_orbit
+        BlinkPattern.SPARKLE -> R.string.pattern_sparkle
+        BlinkPattern.RAINBOW -> R.string.pattern_rainbow
     }
 
 /**

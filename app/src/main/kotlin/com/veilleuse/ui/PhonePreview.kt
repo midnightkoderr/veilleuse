@@ -21,7 +21,6 @@ import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
 import com.veilleuse.core.Box
 import com.veilleuse.core.LedStyle
-import com.veilleuse.core.Point
 import com.veilleuse.core.Screen
 import com.veilleuse.core.diodeCenter
 import com.veilleuse.overlay.LightPainter
@@ -77,9 +76,7 @@ fun PhonePreview(
                     clipPath(body) {
                         translate(left, top) {
                             if (hole != null) drawCamera(hole)
-                            drawIntoCanvas {
-                                painter.draw(it.nativeCanvas, light.colors, light.level, Point(0f, 0f))
-                            }
+                            drawIntoCanvas { painter.draw(it.nativeCanvas, light) }
                         }
                     }
                     drawPath(body, FrameColor, style = Stroke(2.dp.toPx()))

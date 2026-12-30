@@ -180,6 +180,7 @@ private val EdgeShape.title: Int
         EdgeShape.TOP_GLOW -> R.string.edge_top
         EdgeShape.LEFT_CORNER -> R.string.edge_left
         EdgeShape.RIGHT_CORNER -> R.string.edge_right
+        EdgeShape.FULL -> R.string.edge_full
     }
 
 /** Each style as a small live picture instead of just its name. */

@@ -162,7 +162,7 @@ class LedOverlayController(
                 }
                 conditionsChanged()
                 view?.setAppearance(settings.appearance)
-                view?.split = settings.splitsRing
+                view?.split = settings.splitsLight
                 view?.setQueue(queue(settings))
             }
         }
@@ -248,7 +248,7 @@ class LedOverlayController(
 
         val newView = LedView(service) { dispatch(Event.DOUBLE_TAP) }
         newView.setAppearance(settings.appearance)
-        newView.split = settings.splitsRing
+        newView.split = settings.splitsLight
         newView.setQueue(queue(settings))
         // Wake the panel only after the black window has been drawn. Otherwise the lock screen
         // flashes first, most visibly on HyperOS. The second call is for systems that don't draw

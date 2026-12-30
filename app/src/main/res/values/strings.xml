@@ -23,7 +23,7 @@
     </plurals>
     <plurals name="waiting_lights_together">
         <item quantity="one">%d light will blink when the screen is off</item>
-        <item quantity="other">%d lights will share the ring when the screen is off</item>
+        <item quantity="other">%d lights will show together when the screen is off</item>
     </plurals>
     <string name="style">Style</string>
     <string name="style_diode">Diode</string>
@@ -57,6 +57,7 @@
     <string name="edge_top">Glow at the top</string>
     <string name="edge_left">Left corner</string>
     <string name="edge_right">Right corner</string>
+    <string name="edge_full">Around the screen</string>
     <string name="position">Position</string>
     <string name="position_text">Drag the light to its place on the screen</string>
     <string name="position_hint">Drag anywhere to move the light. The arrows move it by one pixel.</string>
@@ -73,6 +74,13 @@
     <string name="pattern_breathing">Breathing</string>
     <string name="pattern_heartbeat">Heartbeat</string>
     <string name="pattern_custom">Flash</string>
+    <string name="pattern_steady">Steady</string>
+    <string name="pattern_spinner">Spinner</string>
+    <string name="pattern_orbit">Twin orbit</string>
+    <string name="pattern_sparkle">Sparkle</string>
+    <string name="pattern_rainbow">Rainbow</string>
+    <string name="steady_text">Without a pause, the light never gets dark. That uses more battery and can burn into the screen over time.</string>
+    <string name="moving_text">Goes around once per blink, so a shorter light is faster. Without a pause it never stops, which uses more battery. Only the camera ring and the light around the screen can move; the others just light up.</string>
     <string name="default_color">Default color</string>
     <string name="default_color_text">Used for apps whose icon has no clear color.</string>
     <string name="hue">Hue</string>
@@ -106,7 +114,7 @@
     <string name="conditions_text">Time limit, bedtime, pocket and battery</string>
     <string name="several_apps">Several apps</string>
     <string name="queue_split">All at once</string>
-    <string name="queue_split_text">Each light gets its own part of the camera ring. The diode and the edge light can\'t be split, so there the lights take turns.</string>
+    <string name="queue_split_text">Each light gets its own part of the camera ring or of the line around the screen. The other lights can\'t be split, so there they take turns.</string>
     <string name="queue_cycle">Take turns</string>
     <string name="queue_priority">Most important only</string>
     <string name="timeout">Stop after</string>

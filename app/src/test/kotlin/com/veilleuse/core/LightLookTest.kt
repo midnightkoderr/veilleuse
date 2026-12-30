@@ -23,6 +23,52 @@ class LightLookTest {
     }
 
     @Test
+    fun `without a pause, a steady or moving light never gets dark`() {
+        for (pattern in BlinkPattern.entries) {
+            val blink = Blink(pattern, onMs = 1000, offMs = 0)
+            assertEquals(pattern >= BlinkPattern.STEADY, blink.endless)
+            if (blink.endless) assertTrue((0L..999L).all { blink.levelAt(it) == 1f })
+        }
+    }
+
+    @Test
+    fun `changing the pattern keeps the speed only between soft ones`() {
+        val slow = Blink(BlinkPattern.PULSE, 1234, 4321)
+        assertEquals(Blink(BlinkPattern.BREATHING, 1234, 4321), slow.changedTo(BlinkPattern.BREATHING))
+        assertEquals(slow, slow.changedTo(BlinkPattern.PULSE))
+        val steady = slow.changedTo(BlinkPattern.STEADY)
+        assertTrue(steady.endless)
+        assertEquals(Blink(BlinkPattern.PULSE), steady.changedTo(BlinkPattern.PULSE))
+    }
+
+    @Test
+    fun `moving pieces fit the line and give every light a spot`() {
+        for (pattern in listOf(BlinkPattern.SPINNER, BlinkPattern.ORBIT, BlinkPattern.SPARKLE)) {
+            for (colors in 1..5) for (step in 0..20) {
+                val pieces = movingPieces(pattern, step / 20f, colors)
+                assertTrue(pieces.all { it.start > -1 && it.start < it.end && it.end <= 1.001f && it.level in 0f..1f })
+                assertEquals((0..<colors).toSet(), pieces.map { it.color }.toSet())
+            }
+        }
+        assertEquals(emptyList<LinePiece>(), movingPieces(BlinkPattern.PULSE, 0.5f, 2))
+    }
+
+    @Test
+    fun `a spinner ends where it began`() {
+        for (pattern in listOf(BlinkPattern.SPINNER, BlinkPattern.ORBIT)) {
+            assertEquals(movingPieces(pattern, 0f, 1), movingPieces(pattern, 1f, 1))
+        }
+    }
+
+    @Test
+    fun `the line around the screen follows its corners`() {
+        val (box, radius) = edgeLine(5f, screen.copy(cornerRadius = 100f))
+        assertEquals(Box(5f, 5f, 995f, 1995f), box)
+        assertEquals(95f, radius, 0f)
+        assertEquals(0f, edgeLine(5f, screen).second, 0f)
+    }
+
+    @Test
     fun `a pulse rises faster than it decays`() {
         val blink = Blink(BlinkPattern.PULSE, onMs = 1000)
         val levels = (0L..1000L).map(blink::levelAt)
@@ -97,11 +143,13 @@ class LightLookTest {
     }
 
     @Test
-    fun `only the ring shows several lights at once`() {
+    fun `only a line shows several lights at once`() {
         val ring = LedSettings(appearance = Appearance(LedStyle.CUTOUT_RING), queueMode = QueueMode.SPLIT)
-        assertTrue(ring.splitsRing)
-        assertEquals(false, ring.copy(appearance = Appearance(LedStyle.DIODE)).splitsRing)
-        assertEquals(false, ring.copy(queueMode = QueueMode.CYCLE).splitsRing)
+        assertTrue(ring.splitsLight)
+        assertEquals(false, ring.copy(appearance = Appearance(LedStyle.DIODE)).splitsLight)
+        assertTrue(ring.copy(appearance = Appearance(LedStyle.EDGE, edgeShape = EdgeShape.FULL)).splitsLight)
+        assertEquals(false, ring.copy(appearance = Appearance(LedStyle.EDGE)).splitsLight)
+        assertEquals(false, ring.copy(queueMode = QueueMode.CYCLE).splitsLight)
     }
 
     @Test

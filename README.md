@@ -9,15 +9,16 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 **Visual modes**
 - **Hardware diode (default):** a small glowing LED (3–14 dp) in the status bar or freely placed on screen, with radial-gradient bloom that avoids lighting surrounding AMOLED pixels.
 - **Camera cutout ring:** a ring around the front camera hole. Its place comes from the display and can be adjusted while the light shows live around the camera: shape (circle, pill or notch), width, height, distance and thickness, and its position in steps of one pixel.
-- **Edge or corner dot:** a minimal top-corner or edge glow.
+- **Edge or corner dot:** a minimal top-corner or edge glow, or a line around the whole screen.
 
 **Blink patterns**
 - Classic hardware pulse, breathing sine, double-blink heartbeat, and custom duty cycle (for example, 200 ms on and 2500 ms off for low battery drain).
+- Steady, spinner, twin orbit, sparkle and rainbow. The moving ones run along the camera ring or around the screen.
 
 **Colors and rules**
 - Colors extracted from each app's icon, with per-app color and pattern overrides.
 - Contact and keyword rules, matched against notifications in memory only.
-- Several unread apps at once, each on its own part of the camera ring. They can also take turns, as they always do with the other styles, or only the most important one shows.
+- Several unread apps at once, each on its own part of the camera ring or the line around the screen. They can also take turns, as they always do with the other lights, or only the most important one shows.
 - Optional low-battery and charging indicators.
 
 **Battery and burn-in protection**
@@ -60,6 +61,10 @@ Builds run in CI/CD (for example, GitHub Actions) for reproducible results. Do n
 ## Contributing
 
 Follow the commit, branch and release rules in [../git_rules.md](../git_rules.md). Commits use Conventional Commits.
+
+## Credits
+
+The moving patterns and the split ring are modelled on [Glow LED](https://github.com/ankitchanki/LED) (MIT License).
 
 ## License
 

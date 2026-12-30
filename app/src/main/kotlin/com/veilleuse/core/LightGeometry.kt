@@ -172,6 +172,14 @@ fun ringParts(length: Float, count: Int, gap: Float, closed: Boolean): List<Pair
     }
 }
 
+/** The middle line of a light of this [thickness] around the whole screen, and the rounding of its corners. */
+fun edgeLine(thickness: Float, screen: Screen): Pair<Box, Float> {
+    // Leaves room for the soft part of the light.
+    val inset = thickness * EDGE_INSET
+    val box = Box(inset, inset, screen.width - inset, screen.height - inset)
+    return box to (screen.cornerRadius - inset).coerceAtLeast(0f)
+}
+
 /** As close to the corner as the rounding of the screen allows. */
 fun cornerDotCenter(look: Appearance, screen: Screen): Point {
     val rounding = screen.cornerRadius * (1 - 1 / sqrt(2f))
@@ -231,3 +239,4 @@ private val HOLE_FORMAT = Regex("""(\d{1,5}),(\d{1,5}):(\d{1,5}),(\d{1,5})""")
 private const val DEFAULT_HOLE_RADIUS_DP = 12f
 private const val DEFAULT_HOLE_Y_DP = 20f
 private const val CORNER_MARGIN_DP = 6f
+private const val EDGE_INSET = 1f

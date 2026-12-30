@@ -57,12 +57,12 @@ fun HomeScreen(app: VeilleuseApp, settings: LedSettings, onOpen: (Place) -> Unit
             PhonePreview(
                 settings.appearance,
                 lights,
-                settings.splitsRing,
+                settings.splitsLight,
                 Modifier
                     .fillMaxWidth()
                     .height(210.dp),
             )
-            Header(settings.enabled, queue.size, settings.splitsRing) { on ->
+            Header(settings.enabled, queue.size, settings.splitsLight) { on ->
                 app.settings.edit { it.copy(enabled = on) }
             }
             if (!setup.canLight) {

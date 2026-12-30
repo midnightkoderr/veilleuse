@@ -1,6 +1,10 @@
 package com.veilleuse.core
 
-enum class BlinkPattern { PULSE, BREATHING, HEARTBEAT, CUSTOM }
+/**
+ * The ones from [STEADY] on keep their brightness while they are lit. The last four also change along
+ * the ring or the edge, once around per blink.
+ */
+enum class BlinkPattern { PULSE, BREATHING, HEARTBEAT, CUSTOM, STEADY, SPINNER, ORBIT, SPARKLE, RAINBOW }
 
 /** [onMs] and [offMs] set the speed: the light is active for [onMs], then dark for [offMs]. */
 data class Blink(
@@ -8,6 +12,9 @@ data class Blink(
     val onMs: Int = 600,
     val offMs: Int = 2400,
 ) {
+    /** Whether one blink follows the other without getting dark in between. */
+    val endless: Boolean get() = offMs == 0 && pattern >= BlinkPattern.STEADY
+
     companion object {
         val ON_MS = 50..10_000
         val OFF_MS = 0..60_000
