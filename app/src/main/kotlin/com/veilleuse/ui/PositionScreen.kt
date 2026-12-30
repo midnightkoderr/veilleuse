@@ -131,12 +131,12 @@ private fun Arrows(onMove: (Float, Float) -> Unit) {
     // Left stays left, also in languages written from right to left.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Arrow(R.string.move_up, -90f, 0f, -1f)
+            Arrow(R.string.nudge_up, -90f, 0f, -1f)
             Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
-                Arrow(R.string.move_left, 180f, -1f, 0f)
-                Arrow(R.string.move_right, 0f, 1f, 0f)
+                Arrow(R.string.nudge_left, 180f, -1f, 0f)
+                Arrow(R.string.nudge_right, 0f, 1f, 0f)
             }
-            Arrow(R.string.move_down, 90f, 0f, 1f)
+            Arrow(R.string.nudge_down, 90f, 0f, 1f)
         }
     }
 }

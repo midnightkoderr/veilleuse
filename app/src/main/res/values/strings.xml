@@ -60,10 +60,10 @@
     <string name="position">Position</string>
     <string name="position_text">Drag the light to its place on the screen</string>
     <string name="position_hint">Drag anywhere to move the light. The arrows move it by one pixel.</string>
-    <string name="move_up">Move up by one pixel</string>
-    <string name="move_down">Move down by one pixel</string>
-    <string name="move_left">Move left by one pixel</string>
-    <string name="move_right">Move right by one pixel</string>
+    <string name="nudge_up">Move up by one pixel</string>
+    <string name="nudge_down">Move down by one pixel</string>
+    <string name="nudge_left">Move left by one pixel</string>
+    <string name="nudge_right">Move right by one pixel</string>
     <string name="wander">Change place at random</string>
     <string name="wander_text">Against burn-in: on the dark screen, the diode moves to a new place every minute. While you use the phone, tests show it at the position you chose.</string>
     <string name="blink">Blinking</string>
