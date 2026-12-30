@@ -1,4 +1,158 @@
 <resources>
     <string name="app_name">Veilleuse</string>
     <string name="accessibility_description">Shows the notification light on a black screen above the lock screen, and switches the screen off again afterwards. It can\'t read your screen and receives no information about what you do.</string>
+
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
+    <string name="reset">Reset</string>
+    <string name="percent">%1$d%%</string>
+    <string name="degrees">%1$d°</string>
+    <string name="milliseconds">%1$d ms</string>
+    <string name="dp">%1$.1f dp</string>
+
+    <!-- Home -->
+    <string name="setup_missing">Finish the setup</string>
+    <string name="setup_missing_text">The light can\'t show yet. Tap to see what is missing.</string>
+    <string name="light_enabled">Notification light</string>
+    <string name="no_lights">No notifications to show. The preview uses your default light.</string>
+    <plurals name="waiting_lights">
+        <item quantity="one">%d light will blink when the screen is off</item>
+        <item quantity="other">%d lights will take turns when the screen is off</item>
+    </plurals>
+    <string name="style">Style</string>
+    <string name="style_diode">Diode</string>
+    <string name="style_ring">Camera ring</string>
+    <string name="style_edge">Edge</string>
+    <string name="more_settings">More settings</string>
+
+    <!-- Look -->
+    <string name="look">Look and blinking</string>
+    <string name="look_text">Size, position, pattern, color and brightness</string>
+    <string name="size">Size</string>
+    <string name="ring_gap">Distance from the camera</string>
+    <string name="ring_stroke">Thickness</string>
+    <string name="ring_x">Move sideways</string>
+    <string name="ring_y">Move up or down</string>
+    <string name="edge_top">Glow at the top</string>
+    <string name="edge_left">Left corner</string>
+    <string name="edge_right">Right corner</string>
+    <string name="position">Position</string>
+    <string name="position_text">Drag the light to its place on the screen</string>
+    <string name="position_hint">Drag anywhere to move the light.</string>
+    <string name="blink">Blinking</string>
+    <string name="blink_on">Light</string>
+    <string name="blink_off">Pause</string>
+    <string name="pattern_pulse">Pulse</string>
+    <string name="pattern_breathing">Breathing</string>
+    <string name="pattern_heartbeat">Heartbeat</string>
+    <string name="pattern_custom">Flash</string>
+    <string name="default_color">Default color</string>
+    <string name="default_color_text">Used for apps whose icon has no clear color.</string>
+    <string name="hue">Hue</string>
+    <string name="brightness">Brightness</string>
+    <string name="panel_brightness">Screen brightness</string>
+    <string name="brightness_text">Applies while the light is showing. A lower value saves battery. The preview above doesn\'t show it.</string>
+
+    <!-- Apps and rules -->
+    <string name="apps">Apps</string>
+    <string name="apps_text">Choose which apps may blink, and how</string>
+    <string name="search_apps">Search apps</string>
+    <string name="only_changed">Changed</string>
+    <string name="show_system">System components</string>
+    <string name="no_apps">No apps found.</string>
+    <string name="has_own_look">Has its own light</string>
+    <string name="own_color">Own color</string>
+    <string name="own_blink">Own blinking</string>
+    <string name="rules">Contacts and keywords</string>
+    <string name="rules_text">A special light for certain people or words</string>
+    <string name="rules_explained">If a notification contains the text, the rule decides its color and blinking. The first matching rule wins. Notifications are only compared in memory and never saved. Android 15 and later hides messages with one-time codes, so rules can\'t match those.</string>
+    <string name="add_rule">Add a rule</string>
+    <string name="edit_rule">Edit rule</string>
+    <string name="delete_rule">Delete rule</string>
+    <string name="move_up">Move up</string>
+    <string name="rule_text">Contact name or keyword</string>
+    <string name="target_title">Title only</string>
+    <string name="target_title_or_text">Title or text</string>
+
+    <!-- Conditions -->
+    <string name="conditions">When to blink</string>
+    <string name="conditions_text">Time limit, bedtime, pocket and battery</string>
+    <string name="several_apps">Several apps</string>
+    <string name="queue_cycle">Take turns</string>
+    <string name="queue_priority">Most important only</string>
+    <string name="timeout">Stop after</string>
+    <string name="timeout_text">The time starts again with each new notification. The screen stays on, although black, while the light blinks, so a longer time uses more battery.</string>
+    <string name="no_limit">No limit</string>
+    <string name="minutes">%1$d min</string>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="stay_dark">Stay dark</string>
+    <string name="ignore_silent">For silent notifications</string>
+    <string name="respect_dnd">During Do Not Disturb</string>
+    <string name="pocket_detection">In a pocket or face down</string>
+    <string name="pocket_detection_text">Uses the proximity and motion sensors</string>
+    <string name="bedtime">At bedtime</string>
+    <string name="bedtime_start">Bedtime starts</string>
+    <string name="bedtime_end">Bedtime ends</string>
+    <string name="min_battery">Below this battery level</string>
+    <string name="battery_light">Battery light</string>
+    <string name="charging_light">While charging</string>
+    <string name="charging_light_text">Amber while charging, green when full</string>
+    <string name="low_battery_light">When the battery is low</string>
+    <string name="low_battery_light_text">Slow red light</string>
+    <string name="low_battery">Low means below</string>
+    <string name="low_battery_conflict">The light already stays dark at this level. Lower the limit under “Stay dark” to see the red light.</string>
+
+    <!-- Setup -->
+    <string name="setup">Setup</string>
+    <string name="setup_text">Permissions and background limits</string>
+    <string name="setup_required">Required</string>
+    <string name="setup_reliable">For a reliable light</string>
+    <string name="step_done">Done</string>
+    <string name="step_open">Open</string>
+    <string name="step_notifications">Notification access</string>
+    <string name="step_notifications_text">Tells Veilleuse when a notification arrives. Nothing is saved.</string>
+    <string name="step_overlay">Accessibility service</string>
+    <string name="step_overlay_text">Shows the light above the lock screen. Open Veilleuse in the list, often under “Downloaded apps”, and switch it on. It can\'t read your screen.</string>
+    <string name="restricted">If a switch is greyed out</string>
+    <string name="restricted_text">Android blocks both permissions for apps that weren\'t installed from a store. Try to switch one on first. Then open the app info, tap the menu at the top right and choose “Allow restricted settings”. The menu item appears only after a blocked attempt.</string>
+    <string name="open_app_info">Open app info</string>
+    <string name="step_battery">No battery optimization</string>
+    <string name="step_battery_text">Keeps Android from stopping the app in the background.</string>
+    <string name="step_background">Background start</string>
+    <string name="step_background_note">Android can\'t tell whether this is set, so there is no check mark. The names differ between system versions.</string>
+    <string name="maker_xiaomi">Switch on Autostart for Veilleuse. In the app info, also set the battery saver to “No restrictions”.</string>
+    <string name="maker_oppo">Allow auto-launch and background activity. On newer versions both are in the app info, under battery usage.</string>
+    <string name="maker_vivo">Allow Veilleuse to start by itself, and allow high background power use.</string>
+    <string name="maker_samsung">Under the background usage limits, add Veilleuse to the apps that never sleep.</string>
+    <string name="maker_huawei">Manage the app launch of Veilleuse manually, and allow all three switches.</string>
+    <string name="no_such_screen">This phone has no such screen.</string>
+
+    <!-- Backup -->
+    <string name="backup">Backup</string>
+    <string name="backup_text">Save and restore all settings and rules</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="backup_folder_none">Not chosen yet</string>
+    <string name="backup_folder_lost">The backup folder can\'t be used any more. Please choose it again.</string>
+    <string name="back_up_now">Back up now</string>
+    <string name="back_up_now_text">Creates a new file and keeps the older ones</string>
+    <string name="backed_up">Saved as %1$s</string>
+    <string name="backup_failed">That didn\'t work. Please try again or choose another folder.</string>
+    <string name="restore">Restore</string>
+    <string name="restore_text">Choose a backup from the folder</string>
+    <string name="no_backups">There are no backups in this folder.</string>
+    <string name="import_file">Import a file</string>
+    <string name="import_file_text">Open a backup from anywhere</string>
+    <string name="not_a_backup">This file is broken or isn\'t a Veilleuse backup. Nothing was changed.</string>
+    <string name="newer_backup">This backup comes from a newer version of Veilleuse. Nothing was changed.</string>
+    <string name="replace_title">Replace all settings?</string>
+    <string name="replace_text">All current settings and rules will be replaced. App rules in the backup: %1$d. Contact and keyword rules: %2$d.</string>
+    <string name="replace">Replace</string>
+    <string name="restored">Settings restored</string>
+    <string name="backup_privacy">Privacy</string>
+    <string name="backup_privacy_text">Backups contain the names and keywords from your rules as readable text. If the folder is synced, for example with a cloud service, they are uploaded with it. The chosen folder itself isn\'t part of the backup.</string>
 </resources>
