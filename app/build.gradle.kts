@@ -60,4 +60,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     implementation(libs.activity.compose)
+    implementation(libs.datastore.preferences)
+    implementation(libs.palette)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.json) // android.jar only has stubs of org.json
 }
