@@ -8,7 +8,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 
 **Visual modes**
 - **Hardware diode (default):** a small glowing LED (3–14 dp) in the status bar or freely placed on screen, with radial-gradient bloom that avoids lighting surrounding AMOLED pixels.
-- **Camera cutout ring:** a ring around the front camera hole, detected from display cutout insets.
+- **Camera cutout ring:** a ring around the front camera hole. Its place comes from the display and can be adjusted while the light shows live around the camera.
 - **Edge or corner dot:** a minimal top-corner or edge glow.
 
 **Blink patterns**
@@ -21,14 +21,14 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 - Optional low-battery and charging indicators.
 
 **Battery and burn-in protection**
-- Pixel shifting to reduce AMOLED burn-in.
+- Pixel shifting to reduce AMOLED burn-in, and optionally a new random place for the diode every minute while the screen is dark.
 - Maximum blink timeouts and a low-battery auto-disable.
 - Pocket and face-down detection, Do Not Disturb support and bedtime schedules.
 - Pure black overlay on the lock screen and AOD, with double-tap to wake.
 
 **Setup**
 - A guided checklist for notification access, accessibility overlay, turning the screen on, battery optimization exemption, and OEM-specific settings.
-- A test button that shows the light without waiting for a notification.
+- A test button that shows the light at once, in its real place above the app. Any change to the look shows it as well. If the phone is locked during the test, the light also shows on the dark screen.
 
 **App theme and icon**
 - OLED black (default), dark, light, or following the system. The light itself is always shown on pure black.
