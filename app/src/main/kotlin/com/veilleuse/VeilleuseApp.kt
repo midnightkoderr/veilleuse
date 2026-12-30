@@ -3,6 +3,7 @@ package com.veilleuse
 import android.app.Application
 import com.veilleuse.core.LedStateManager
 import com.veilleuse.data.AppColors
+import com.veilleuse.data.Backups
 import com.veilleuse.data.SettingsRepository
 import com.veilleuse.service.LedNotificationListenerService
 import kotlinx.coroutines.CoroutineScope
@@ -21,11 +22,14 @@ class VeilleuseApp : Application() {
         private set
     lateinit var appColors: AppColors
         private set
+    lateinit var backups: Backups
+        private set
 
     override fun onCreate() {
         super.onCreate()
         settings = SettingsRepository(this, scope)
         appColors = AppColors(this, scope)
+        backups = Backups(this, settings)
         scope.launch {
             // Give the system time to bind the listener by itself first.
             delay(LISTENER_GRACE_MS)
