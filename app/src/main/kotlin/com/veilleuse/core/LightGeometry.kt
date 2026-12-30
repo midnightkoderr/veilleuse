@@ -27,6 +27,19 @@ fun diodeCenter(look: Appearance, screen: Screen): Point {
 private fun keepInside(center: Float, radius: Float, length: Float) =
     center.coerceAtMost(length - radius).coerceAtLeast(radius)
 
+/** The light after dragging it by a number of pixels. The edge styles have a fixed place. */
+fun Appearance.movedBy(dx: Float, dy: Float, screen: Screen): Appearance = when (style) {
+    LedStyle.DIODE -> copy(
+        x = (x + dx / screen.width).coerceIn(0f, 1f),
+        y = (y + dy / screen.height).coerceIn(0f, 1f),
+    )
+    LedStyle.CUTOUT_RING -> copy(
+        ringOffsetXDp = (ringOffsetXDp + dx / screen.density).coerceIn(Appearance.RING_OFFSET_DP),
+        ringOffsetYDp = (ringOffsetYDp + dy / screen.density).coerceIn(Appearance.RING_OFFSET_DP),
+    )
+    LedStyle.EDGE -> this
+}
+
 /** The middle line of the ring. Without a camera hole, it surrounds the place where one often is. */
 fun ringBox(look: Appearance, screen: Screen): Box {
     val dp = screen.density
