@@ -42,9 +42,26 @@ class LightLookTest {
     }
 
     @Test
+    fun `changing the pattern keeps the colors`() {
+        val blink = Blink(BlinkPattern.ORBIT, moreColors = listOf(2, 3))
+        for (pattern in BlinkPattern.entries) assertEquals(listOf(2, 3), blink.changedTo(pattern).moreColors)
+    }
+
+    @Test
+    fun `a line shows all colors and the other lights take turns`() {
+        val orbit = Blink(BlinkPattern.ORBIT, moreColors = listOf(2, 3))
+        for (turn in 0..4) assertEquals(listOf(1, 2, 3), orbit.colorsAt(turn, 1, isLine = true))
+        assertEquals(listOf(1, 2, 3, 1), (0..3).map { orbit.colorsAt(it, 1, isLine = false).first() })
+        val pulse = orbit.copy(pattern = BlinkPattern.PULSE)
+        assertEquals(listOf(2, 3, 1), pulse.colorsAt(1, 1, isLine = true))
+        assertEquals(listOf(1), Blink().colorsAt(5, 1, isLine = false))
+        assertEquals(listOf(1), orbit.copy(pattern = BlinkPattern.RAINBOW).colorsAt(1, 1, isLine = true))
+    }
+
+    @Test
     fun `moving pieces fit the line and give every light a spot`() {
         for (pattern in listOf(BlinkPattern.SPINNER, BlinkPattern.ORBIT, BlinkPattern.SPARKLE)) {
-            for (colors in 1..5) for (step in 0..20) {
+            for (colors in 1..1 + Blink.MAX_MORE_COLORS) for (step in 0..20) {
                 val pieces = movingPieces(pattern, step / 20f, colors)
                 assertTrue(pieces.all { it.start > -1 && it.start < it.end && it.end <= 1.001f && it.level in 0f..1f })
                 assertEquals((0..<colors).toSet(), pieces.map { it.color }.toSet())

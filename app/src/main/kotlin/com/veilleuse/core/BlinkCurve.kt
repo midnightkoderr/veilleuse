@@ -33,8 +33,25 @@ private fun Blink.ramped(elapsedMs: Long, rampMs: Float): Float {
     return minOf(1f, elapsedMs / ramp, (onMs - elapsedMs) / ramp)
 }
 
+/**
+ * The colors of one blink of a light with its own [color]. A line shows all of them at once. The other
+ * lights only show the first one, so there each blink begins with the next color; [turn] counts them.
+ * On a line, the parts of a soft pattern change places in the same way.
+ */
+fun Blink.colorsAt(turn: Int, color: Int, isLine: Boolean): List<Int> {
+    if (pattern == BlinkPattern.RAINBOW) return listOf(color)
+    val all = listOf(color) + moreColors
+    // Steady parts stay where they are, and moving ones would jump.
+    if (isLine && pattern >= BlinkPattern.STEADY) return all
+    val first = turn.mod(all.size)
+    return all.drop(first) + all.take(first)
+}
+
+/** Another pattern with the same colors, and with a speed that suits it. */
+fun Blink.changedTo(pattern: BlinkPattern): Blink = withSpeedFor(pattern).copy(moreColors = moreColors)
+
 /** The speed to start with. The soft patterns share theirs, so changing between them keeps it. */
-fun Blink.changedTo(pattern: BlinkPattern): Blink = when (pattern) {
+private fun Blink.withSpeedFor(pattern: BlinkPattern): Blink = when (pattern) {
     this.pattern -> this
     BlinkPattern.PULSE, BlinkPattern.BREATHING, BlinkPattern.HEARTBEAT ->
         if (this.pattern < BlinkPattern.CUSTOM) copy(pattern = pattern) else Blink(pattern)

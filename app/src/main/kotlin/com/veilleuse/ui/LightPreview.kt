@@ -32,6 +32,7 @@ import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
 import com.veilleuse.core.RingShape
 import com.veilleuse.core.Screen
+import com.veilleuse.core.colorsAt
 import com.veilleuse.core.holeOrDefault
 import com.veilleuse.core.levelAt
 import com.veilleuse.overlay.LightPainter
@@ -48,18 +49,24 @@ class BlinkingLight(firstColors: List<Int>) {
 }
 
 /**
- * Lets the [lights] take turns, or blink [together], like on the real screen. The list must not be
- * empty.
+ * Lets the [lights] take turns, or blink [together], like on the real screen. [isLine] tells whether
+ * the look can show several colors at once. The list must not be empty.
  */
 @Composable
-fun rememberBlinkingLight(lights: List<Pair<Int, Blink>>, together: Boolean = false): BlinkingLight {
+fun rememberBlinkingLight(lights: List<Pair<Int, Blink>>, isLine: Boolean, together: Boolean = false): BlinkingLight {
     val light = remember { BlinkingLight(listOf(lights.first().first)) }
-    LaunchedEffect(lights, together) {
+    LaunchedEffect(lights, isLine, together) {
         var index = 0
+        var turn = 0
         while (true) {
             val (color, blink) = lights[index]
+            light.colors = if (together && lights.size > 1) {
+                lights.map { it.first }
+            } else {
+                blink.colorsAt(turn, color, isLine)
+            }
             if (!together) index = (index + 1) % lights.size
-            light.colors = if (together) lights.map { it.first } else listOf(color)
+            if (index == 0) turn++
             light.pattern = blink.pattern
             val start = withFrameMillis { it }
             var elapsed = 0L
@@ -99,7 +106,7 @@ fun DrawScope.drawCamera(hole: Box) {
  */
 @Composable
 fun LightPreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Modifier = Modifier) {
-    val light = rememberBlinkingLight(lights)
+    val light = rememberBlinkingLight(lights, look.isLine)
     val phone = rememberPhoneShape()
     val shown = if (look.style == LedStyle.DIODE) look.copy(x = 0.5f, y = 0.5f) else look
     Spacer(

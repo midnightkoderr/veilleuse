@@ -11,6 +11,8 @@ data class Blink(
     val pattern: BlinkPattern = BlinkPattern.PULSE,
     val onMs: Int = 600,
     val offMs: Int = 2400,
+    /** Shown together with the light's own color, which always comes first. The rainbow ignores them. */
+    val moreColors: List<Int> = emptyList(),
 ) {
     /** Whether one blink follows the other without getting dark in between. */
     val endless: Boolean get() = offMs == 0 && pattern >= BlinkPattern.STEADY
@@ -18,6 +20,7 @@ data class Blink(
     companion object {
         val ON_MS = 50..10_000
         val OFF_MS = 0..60_000
+        const val MAX_MORE_COLORS = 5
     }
 }
 

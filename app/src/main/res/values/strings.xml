@@ -81,6 +81,11 @@
     <string name="pattern_rainbow">Rainbow</string>
     <string name="steady_text">Without a pause, the light never gets dark. That uses more battery and can burn into the screen over time.</string>
     <string name="moving_text">Goes around once per blink, so a shorter light is faster. Without a pause it never stops, which uses more battery. Only the camera ring and the light around the screen can move; the others just light up.</string>
+    <string name="more_colors">More colors</string>
+    <string name="more_colors_text">They follow the app\'s own color, for example green chased by red and blue. The camera ring and the light around the screen show all of them at once; the others change color with every blink. If several apps share the light, each one only shows its own color.</string>
+    <string name="add_color">Add a color</string>
+    <string name="remove_color">Remove this color</string>
+    <string name="color_number">Color %1$d, %2$s</string>
     <string name="default_color">Default color</string>
     <string name="default_color_text">Used for apps whose icon has no clear color.</string>
     <string name="hue">Hue</string>

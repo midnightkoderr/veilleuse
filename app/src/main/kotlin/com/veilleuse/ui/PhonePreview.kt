@@ -37,7 +37,7 @@ fun PhonePreview(
     together: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val light = rememberBlinkingLight(lights, together)
+    val light = rememberBlinkingLight(lights, look.isLine, together)
     val phone = rememberPhoneShape()
     Spacer(
         modifier

@@ -14,6 +14,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 **Blink patterns**
 - Classic hardware pulse, breathing sine, double-blink heartbeat, and custom duty cycle (for example, 200 ms on and 2500 ms off for low battery drain).
 - Steady, spinner, twin orbit, sparkle and rainbow. The moving ones run along the camera ring or around the screen.
+- Up to five more colors for every pattern except the rainbow, for example green chased by red and blue. The app's own color always comes first. The diode, the top glow and the corner dot change color with every blink instead.
 
 **Colors and rules**
 - Colors extracted from each app's icon, with per-app color and pattern overrides.

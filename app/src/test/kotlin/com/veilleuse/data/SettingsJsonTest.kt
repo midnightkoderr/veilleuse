@@ -23,7 +23,7 @@ class SettingsJsonTest {
         val settings = LedSettings(
             enabled = false,
             defaultColor = -5,
-            blink = Blink(BlinkPattern.CUSTOM, 200, 2500),
+            blink = Blink(BlinkPattern.CUSTOM, 200, 2500, listOf(-3, -4)),
             appearance = Appearance(
                 LedStyle.EDGE, 7.3f, 0.1f, 0.2f, -3f, 4f, 5f, 6f, EdgeShape.LEFT_CORNER, true, RingShape.PILL, 8f, -9f,
             ),
@@ -63,6 +63,15 @@ class SettingsJsonTest {
         assertEquals(LedSettings(), ledSettingsFromJson("{}"))
         assertEquals(LedSettings(), ledSettingsFromJson("not json"))
         assertEquals(LedSettings(), ledSettingsFromJson("""{"queueMode":"NOPE","enabled":"?","blink":7}"""))
+    }
+
+    @Test
+    fun `more colors are opaque, limited and optional`() {
+        fun colors(json: String) = ledSettingsFromJson("{\"blink\":{\"moreColors\":$json}}").blink.moreColors
+        assertEquals(listOf(0xFF00FF00.toInt(), 0xFF0000FF.toInt()), colors("[65280,\"?\",null,255]"))
+        assertEquals(Blink.MAX_MORE_COLORS, colors("[1,2,3,4,5,6,7,8]").size)
+        assertEquals(emptyList<Int>(), colors("7"))
+        assertEquals(emptyList<Int>(), ledSettingsFromJson("{\"blink\":{\"onMs\":500}}").blink.moreColors)
     }
 
     @Test

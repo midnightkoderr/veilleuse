@@ -135,6 +135,7 @@ private fun Blink.toJsonObject() = JSONObject()
     .put("pattern", pattern.name)
     .put("onMs", onMs)
     .put("offMs", offMs)
+    .put("moreColors", JSONArray(moreColors))
 
 private fun JSONObject.toBlink(): Blink {
     val d = Blink()
@@ -142,6 +143,9 @@ private fun JSONObject.toBlink(): Blink {
         pattern = optEnum("pattern", d.pattern),
         onMs = optInt("onMs", d.onMs).coerceIn(Blink.ON_MS),
         offMs = optInt("offMs", d.offMs).coerceIn(Blink.OFF_MS),
+        moreColors = optJSONArray("moreColors")?.let { all ->
+            (0 until all.length()).mapNotNull { all.opt(it).toColor() }.take(Blink.MAX_MORE_COLORS)
+        }.orEmpty(),
     )
 }
 
@@ -182,7 +186,9 @@ private fun JSONObject.toAppearance(): Appearance {
 }
 
 /** The light is never see-through, so any alpha value in the file is ignored. */
-private fun JSONObject.optColor(name: String): Int? = (opt(name) as? Number)?.let { it.toInt() or OPAQUE }
+private fun Any?.toColor(): Int? = (this as? Number)?.let { it.toInt() or OPAQUE }
+
+private fun JSONObject.optColor(name: String): Int? = opt(name).toColor()
 
 private const val OPAQUE = 0xFF shl 24
 

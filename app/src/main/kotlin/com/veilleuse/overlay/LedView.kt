@@ -16,6 +16,7 @@ import com.veilleuse.core.LedSignal
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
 import com.veilleuse.core.burnInShift
+import com.veilleuse.core.colorsAt
 import com.veilleuse.core.dropletAt
 import com.veilleuse.core.levelAt
 import com.veilleuse.core.wandered
@@ -77,6 +78,9 @@ class LedView(
     /** What the current blink shows. */
     private var colors: List<Int> = emptyList()
     private var index = -1
+
+    /** How often the whole queue has been shown, for lights that change their color with every blink. */
+    private var turn = -1
     private var lit = false
     private var litSince = 0L
     private var shift = Point(0f, 0f)
@@ -118,7 +122,13 @@ class LedView(
         if (queue.isEmpty()) return
         // Together, all of them follow the most important one.
         index = if (split) 0 else (index + 1) % queue.size
-        colors = if (split) queue.map { it.color } else listOf(queue[index].color)
+        if (index == 0) turn++
+        // Several signals on one line get one part each, so that they can be told apart.
+        colors = if (split && queue.size > 1) {
+            queue.map { it.color }
+        } else {
+            queue[index].blink.colorsAt(turn, queue[index].color, appearance.isLine)
+        }
         litSince = SystemClock.uptimeMillis()
         // Moving only between blinks keeps it invisible. The live light stays where the user puts it.
         if (!live) {
@@ -137,6 +147,7 @@ class LedView(
 
     private fun startOver() {
         index = -1 // the next blink starts at the first signal
+        turn = -1
         lit = false
         invalidate()
         if (isAttachedToWindow) restart()

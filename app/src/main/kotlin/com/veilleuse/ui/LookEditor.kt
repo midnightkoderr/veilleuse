@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,23 +55,75 @@ fun ColorPicker(color: Int, onChange: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         for (swatch in Swatches) {
-            val name = "#%06X".format(swatch and 0xFFFFFF)
-            val ring = if (swatch == color) MaterialTheme.colorScheme.onSurface else Color.Transparent
-            Spacer(
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .selectable(swatch == color, role = Role.RadioButton) { onChange(swatch) }
-                    .semantics { contentDescription = name }
-                    .border(2.dp, ring, CircleShape)
-                    .padding(5.dp)
-                    .background(Color(swatch), CircleShape),
-            )
+            Swatch(swatch, swatch == color, swatch.hexName) { onChange(swatch) }
         }
     }
     val hue = remember(color) { FloatArray(3).also { AndroidColor.colorToHSV(color, it) }[0] }
     SliderRow(R.string.hue, hue, 0f..359f, 1f, { stringResource(R.string.degrees, it.roundToInt()) }) {
         onChange(AndroidColor.HSVToColor(floatArrayOf(it, 1f, 1f)))
+    }
+}
+
+private val Int.hexName: String get() = "#%06X".format(this and 0xFFFFFF)
+
+@Composable
+private fun Swatch(color: Int, selected: Boolean, name: String, onClick: () -> Unit) {
+    val ring = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent
+    Spacer(
+        Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = name }
+            .border(2.dp, ring, CircleShape)
+            .padding(5.dp)
+            .background(Color(color), CircleShape),
+    )
+}
+
+/** The colors that follow the light's own one. Tapping one opens it for changing or removing. */
+@Composable
+private fun MoreColors(colors: List<Int>, onChange: (List<Int>) -> Unit) {
+    var editing by remember { mutableIntStateOf(-1) }
+    Text(
+        stringResource(R.string.more_colors),
+        Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+    )
+    Note(R.string.more_colors_text)
+    if (colors.isNotEmpty()) {
+        FlowRow(
+            Modifier.padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            colors.forEachIndexed { index, color ->
+                val name = stringResource(R.string.color_number, index + 2, color.hexName)
+                Swatch(color, index == editing, name) { editing = if (index == editing) -1 else index }
+            }
+        }
+    }
+    Row(Modifier.padding(horizontal = 4.dp)) {
+        if (colors.size < Blink.MAX_MORE_COLORS) {
+            TextButton(
+                onClick = {
+                    editing = colors.size
+                    onChange(colors + (Swatches.firstOrNull { it !in colors } ?: Swatches.first()))
+                },
+            ) { Text(stringResource(R.string.add_color)) }
+        }
+        if (editing in colors.indices) {
+            TextButton(
+                onClick = {
+                    onChange(colors.filterIndexed { index, _ -> index != editing })
+                    editing = -1
+                },
+            ) { Text(stringResource(R.string.remove_color), color = MaterialTheme.colorScheme.error) }
+        }
+    }
+    colors.getOrNull(editing)?.let { current ->
+        ColorPicker(current) { color ->
+            onChange(colors.mapIndexed { index, old -> if (index == editing) color else old })
+        }
     }
 }
 
@@ -86,6 +140,9 @@ fun BlinkEditor(blink: Blink, onChange: (Blink) -> Unit) {
     }
     SliderRow(R.string.blink_off, blink.offMs.toFloat(), 0f..10_000f, 100f, milliseconds) {
         onChange(blink.copy(offMs = it.roundToInt()))
+    }
+    if (blink.pattern != BlinkPattern.RAINBOW) {
+        MoreColors(blink.moreColors) { onChange(blink.copy(moreColors = it)) }
     }
 }
 
