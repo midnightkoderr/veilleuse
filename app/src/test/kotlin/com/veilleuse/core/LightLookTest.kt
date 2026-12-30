@@ -76,6 +76,16 @@ class LightLookTest {
     }
 
     @Test
+    fun `an arrow moves the ring by exactly one pixel`() {
+        val nord = Screen(1080f, 2400f, 2.55f, Box(71f, 37f, 141f, 107f))
+        val look = Appearance(LedStyle.CUTOUT_RING)
+        val before = ringBox(look, nord)
+        val after = ringBox(look.movedBy(1f, -1f, nord), nord)
+        assertEquals(before.left + 1, after.left, 0.01f)
+        assertEquals(before.top - 1, after.top, 0.01f)
+    }
+
+    @Test
     fun `a hole reported up to the screen edge becomes the circle around the camera`() {
         assertEquals(Box(480f, 40f, 520f, 80f), roundHole(Box(480f, 0f, 520f, 80f), 1000f, 2000f))
         assertEquals(Box(40f, 480f, 80f, 520f), roundHole(Box(0f, 480f, 80f, 520f), 2000f, 1000f))
