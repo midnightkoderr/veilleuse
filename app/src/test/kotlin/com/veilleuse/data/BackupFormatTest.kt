@@ -16,7 +16,7 @@ class BackupFormatTest {
     @Test
     fun `a backup restores the settings and rules`() {
         val settings = LedSettings(
-            timeoutMinutes = 15,
+            timeoutSeconds = 95,
             appRules = mapOf("a.b" to AppRule(color = -1)),
             keywordRules = listOf(KeywordRule("Zoë \"Z\"")),
         )
@@ -49,12 +49,12 @@ class BackupFormatTest {
     @Test
     fun `values out of range are limited`() {
         val file = """{"app":"veilleuse","formatVersion":1,"settings":{
-            "brightness":9,"timeoutMinutes":-5,"bedtimeStart":-1,"bedtimeEnd":5000,
+            "brightness":9,"timeoutSeconds":-5,"bedtimeStart":-1,"bedtimeEnd":5000,
             "minBatteryPercent":300,"lowBatteryPercent":-3,"defaultColor":255,
             "blink":{"onMs":0,"offMs":9999999}}}"""
         val expected = LedSettings(
             brightness = 1f,
-            timeoutMinutes = 0,
+            timeoutSeconds = 0,
             bedtimeStart = 0,
             bedtimeEnd = 1439,
             minBatteryPercent = 100,

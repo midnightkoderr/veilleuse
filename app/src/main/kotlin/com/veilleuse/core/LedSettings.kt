@@ -29,7 +29,7 @@ data class LedSettings(
     /** Panel brightness while the light is showing, from 0.01 to 1. */
     val brightness: Float = 0.3f,
     /** Longest time the light may blink without a new event; 0 means no limit. */
-    val timeoutMinutes: Int = 60,
+    val timeoutSeconds: Int = 60 * 60,
     val ignoreSilent: Boolean = true,
     val respectDnd: Boolean = true,
     val pocketDetection: Boolean = true,
@@ -69,7 +69,10 @@ data class LedSettings(
 
     companion object {
         val BRIGHTNESS = 0.01f..1f
-        val TIMEOUT_MINUTES = 0..24 * 60
+        val TIMEOUT_SECONDS = 0..24 * 60 * 60
+
+        /** What can be typed. Turning the screen on may take two seconds, so less would show nothing. */
+        val CUSTOM_TIMEOUT_SECONDS = 5..TIMEOUT_SECONDS.last
         val MINUTE_OF_DAY = 0..<24 * 60
         val PERCENT = 0..100
     }

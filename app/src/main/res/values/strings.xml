@@ -125,7 +125,14 @@
     <string name="timeout">Stop after</string>
     <string name="timeout_text">The time starts again with each new notification. The screen stays on, although black, while the light blinks, so a longer time uses more battery.</string>
     <string name="no_limit">No limit</string>
+    <string name="custom_timeout">Custom…</string>
+    <string name="custom_timeout_range">From 5 seconds to 24 hours</string>
+    <string name="field_hours">Hours</string>
+    <string name="field_minutes">Minutes</string>
+    <string name="field_seconds">Seconds</string>
+    <string name="hours_short">%1$d h</string>
     <string name="minutes">%1$d min</string>
+    <string name="seconds">%1$d s</string>
     <plurals name="hours">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>

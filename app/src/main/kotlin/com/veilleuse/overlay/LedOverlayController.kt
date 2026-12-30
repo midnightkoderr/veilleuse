@@ -238,9 +238,9 @@ class LedOverlayController(
             }
         }
         main.removeCallbacks(timedOut)
-        val timeoutMinutes = settingsFlow.value?.timeoutMinutes ?: 0
-        if (session.phase == Phase.LIT && timeoutMinutes > 0) {
-            main.postDelayed(timedOut, session.remainingMs(timeoutMinutes * 60_000L, now))
+        val timeoutSeconds = settingsFlow.value?.timeoutSeconds ?: 0
+        if (session.phase == Phase.LIT && timeoutSeconds > 0) {
+            main.postDelayed(timedOut, session.remainingMs(timeoutSeconds * 1000L, now))
         }
         if (session.resting && settingsFlow.value?.lightOnMove == true) motion.arm() else motion.cancel()
     }

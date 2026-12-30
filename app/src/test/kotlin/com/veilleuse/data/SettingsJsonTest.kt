@@ -29,7 +29,7 @@ class SettingsJsonTest {
             ),
             queueMode = QueueMode.HIGHEST_PRIORITY,
             brightness = 0.5f,
-            timeoutMinutes = 0,
+            timeoutSeconds = 95,
             ignoreSilent = false,
             respectDnd = false,
             pocketDetection = false,
@@ -63,6 +63,16 @@ class SettingsJsonTest {
         assertEquals(LedSettings(), ledSettingsFromJson("{}"))
         assertEquals(LedSettings(), ledSettingsFromJson("not json"))
         assertEquals(LedSettings(), ledSettingsFromJson("""{"queueMode":"NOPE","enabled":"?","blink":7}"""))
+    }
+
+    @Test
+    fun `a time limit saved in minutes still works`() {
+        fun seconds(json: String) = ledSettingsFromJson(json).timeoutSeconds
+        assertEquals(15 * 60, seconds("""{"timeoutMinutes":15}"""))
+        assertEquals(0, seconds("""{"timeoutMinutes":0}"""))
+        assertEquals(24 * 3600, seconds("""{"timeoutMinutes":999999999}"""))
+        assertEquals(20, seconds("""{"timeoutMinutes":15,"timeoutSeconds":20}"""))
+        assertEquals(24 * 3600, seconds("""{"timeoutSeconds":999999}"""))
     }
 
     @Test
