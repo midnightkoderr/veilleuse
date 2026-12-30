@@ -1,0 +1,29 @@
+package com.veilleuse.core
+
+enum class LedStyle { DIODE, CUTOUT_RING, EDGE }
+
+enum class EdgeShape { TOP_GLOW, LEFT_CORNER, RIGHT_CORNER }
+
+/** How the light looks and where it sits. */
+data class Appearance(
+    val style: LedStyle = LedStyle.DIODE,
+    /** Diameter of the diode without its halo. It also scales the edge glow and the corner dot. */
+    val sizeDp: Float = 6f,
+    /** Center of the diode as a fraction of the screen, so that it fits every screen size. */
+    val x: Float = 0.94f,
+    val y: Float = 0.02f,
+    /** Moves the ring away from the detected camera hole. */
+    val ringOffsetXDp: Float = 0f,
+    val ringOffsetYDp: Float = 0f,
+    /** Space between the camera hole and the ring. Negative values make the ring smaller. */
+    val ringGapDp: Float = 2f,
+    val ringStrokeDp: Float = 2f,
+    val edgeShape: EdgeShape = EdgeShape.TOP_GLOW,
+) {
+    companion object {
+        val SIZE_DP = 3f..14f
+        val RING_OFFSET_DP = -60f..60f
+        val RING_GAP_DP = -10f..30f
+        val RING_STROKE_DP = 1f..8f
+    }
+}
