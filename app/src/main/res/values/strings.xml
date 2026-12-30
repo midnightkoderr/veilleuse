@@ -132,6 +132,24 @@
     <string name="maker_huawei">Manage the app launch of Veilleuse manually, and allow all three switches.</string>
     <string name="no_such_screen">This phone has no such screen.</string>
 
+    <!-- Theme and icon of the app -->
+    <string name="design">Theme and app icon</string>
+    <string name="design_text">Black, dark or light, and the icon in the launcher</string>
+    <string name="theme">Theme</string>
+    <string name="theme_black">OLED black</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_text">Only changes the app. The notification light always shows on pure black. “Follow system” switches between light and OLED black.</string>
+    <string name="app_icon">App icon</string>
+    <string name="app_icon_text">The launcher may need a few seconds. If Veilleuse disappears from the home screen, add it again from the app list.</string>
+    <string name="icon_glow">Glow</string>
+    <string name="icon_moon">Moon</string>
+    <string name="icon_ring">Ring</string>
+    <string name="icon_flame">Flame</string>
+    <string name="icon_phone">Phone</string>
+    <string name="icon_diode">Diode</string>
+
     <!-- Backup -->
     <string name="backup">Backup</string>
     <string name="backup_text">Save and restore all settings and rules</string>

@@ -6,17 +6,35 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.veilleuse.core.AppTheme
+import com.veilleuse.core.isDark
 import com.veilleuse.ui.VeilleuseTheme
 import com.veilleuse.ui.VeilleuseUi
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is always dark, so the system bars need light icons even in light mode.
-        val dark = SystemBarStyle.dark(Color.TRANSPARENT)
-        enableEdgeToEdge(dark, dark)
+        enableEdgeToEdge()
+        val app = application as VeilleuseApp
         setContent {
-            VeilleuseTheme { VeilleuseUi(application as VeilleuseApp) }
+            val settings by app.settings.settings.collectAsStateWithLifecycle()
+            // Until the settings are loaded, look like the start screen.
+            val theme = settings?.theme ?: AppTheme.SYSTEM
+            val dark = theme.isDark(isSystemInDarkTheme())
+            LaunchedEffect(dark) {
+                // The theme can differ from the phone's, so the bar icons must follow the theme.
+                val bars = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(bars, bars)
+            }
+            VeilleuseTheme(theme) { VeilleuseUi(app) }
         }
     }
 }

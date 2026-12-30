@@ -80,6 +80,7 @@ fun HomeScreen(app: VeilleuseApp, settings: LedSettings, onOpen: (Place) -> Unit
             ActionRow(R.string.apps, stringResource(R.string.apps_text)) { onOpen(Place.APPS) }
             ActionRow(R.string.rules, stringResource(R.string.rules_text)) { onOpen(Place.RULES) }
             ActionRow(R.string.conditions, stringResource(R.string.conditions_text)) { onOpen(Place.CONDITIONS) }
+            ActionRow(R.string.design, stringResource(R.string.design_text)) { onOpen(Place.DESIGN) }
             ActionRow(R.string.backup, stringResource(R.string.backup_text)) { onOpen(Place.BACKUP) }
             ActionRow(R.string.setup, stringResource(R.string.setup_text)) { onOpen(Place.SETUP) }
         }

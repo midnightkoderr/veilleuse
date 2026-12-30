@@ -12,8 +12,9 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veilleuse.VeilleuseApp
+import com.veilleuse.core.AppTheme
 
-enum class Place { HOME, SETUP, LOOK, POSITION, APPS, RULES, CONDITIONS, BACKUP }
+enum class Place { HOME, SETUP, LOOK, POSITION, APPS, RULES, CONDITIONS, DESIGN, BACKUP }
 
 private val StackSaver = listSaver<SnapshotStateList<Place>, String>(
     save = { stack -> stack.map { it.name } },
@@ -47,10 +48,14 @@ fun VeilleuseUi(app: VeilleuseApp) {
                 Place.HOME -> HomeScreen(app, settings, ::open)
                 Place.SETUP -> SetupScreen(::back)
                 Place.LOOK -> LookScreen(settings, app.settings::edit, { open(Place.POSITION) }, ::back)
-                Place.POSITION -> PositionScreen(settings, app.settings::edit, ::back)
+                // Its background is the black screen of the light, whatever the theme is.
+                Place.POSITION -> VeilleuseTheme(AppTheme.BLACK) {
+                    Surface { PositionScreen(settings, app.settings::edit, ::back) }
+                }
                 Place.APPS -> AppsScreen(app, settings, ::back)
                 Place.RULES -> RulesScreen(settings, app.settings::edit, ::back)
                 Place.CONDITIONS -> ConditionsScreen(settings, app.settings::edit, ::back)
+                Place.DESIGN -> DesignScreen(settings, app.settings::edit, ::back)
                 Place.BACKUP -> BackupScreen(app, ::back)
             }
         }
