@@ -2,9 +2,9 @@
 
 A realistic notification LED for AMOLED Android displays. Veilleuse draws a small, glowing hardware-style LED diode, not a camera-cutout ring, and includes the customization and reliability features expected from a notification light app.
 
-> **Status:** Early development. The current scope is the specification in [led.md](led.md). The README will be updated as features land.
+> **Status:** Early development. The features below are implemented but not yet tested on many devices. The specification is in [led.md](led.md).
 
-## Features (planned)
+## Features
 
 **Visual modes**
 - **Hardware diode (default):** a small glowing LED (3–14 dp) in the status bar or freely placed on screen, with radial-gradient bloom that avoids lighting surrounding AMOLED pixels.
@@ -29,11 +29,16 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 **Setup**
 - A guided checklist for notification access, accessibility overlay, battery optimization exemption, and OEM-specific settings.
 
+**Backup**
+- Saves all settings and rules as a JSON file in a folder you choose. Older backups are kept.
+- Restores a backup from that folder, or imports one from anywhere. Broken or foreign files change nothing.
+
 ## Privacy
 
 - No `INTERNET` or `ACCESS_NETWORK_STATE` permission is declared.
 - Notification text, titles and contact names are never logged, saved or transmitted. They are processed in memory only.
 - The contact and keyword rules you type yourself are saved on the device, so that they survive a restart.
+- Backups contain those rules, including contact names, as readable text. If the backup folder is synced, for example with a cloud service, they are uploaded with it.
 - The accessibility service cannot read screen content (`canRetrieveWindowContent="false"`).
 - No Google Play Services or Firebase dependencies.
 
