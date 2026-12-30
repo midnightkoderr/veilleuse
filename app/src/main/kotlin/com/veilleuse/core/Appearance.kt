@@ -19,6 +19,8 @@ data class Appearance(
     val ringGapDp: Float = 2f,
     val ringStrokeDp: Float = 2f,
     val edgeShape: EdgeShape = EdgeShape.TOP_GLOW,
+    /** On the dark screen, the diode moves to a random place every minute, against burn-in. */
+    val wander: Boolean = false,
 ) {
     companion object {
         val SIZE_DP = 3f..14f

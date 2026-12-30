@@ -14,6 +14,7 @@ import com.veilleuse.core.LedSignal
 import com.veilleuse.core.Point
 import com.veilleuse.core.burnInShift
 import com.veilleuse.core.levelAt
+import com.veilleuse.core.wandered
 
 /**
  * A black screen with one blinking light that moves on to the next signal after every blink. A [live]
@@ -45,6 +46,9 @@ class LedView(
 
     private var appearance = Appearance()
 
+    /** The [appearance] with the place where the light is at the moment. */
+    private var shownLook = appearance
+
     /** Depends on the appearance and the screen, so it is created again when either changes. */
     private var painter: LightPainter? = null
 
@@ -65,9 +69,10 @@ class LedView(
         if (queue.isEmpty()) return@Runnable
         index = (index + 1) % queue.size
         litSince = SystemClock.uptimeMillis()
-        // Moving only between blinks keeps the shift invisible. The live light stays where the user puts it.
+        // Moving only between blinks keeps it invisible. The live light stays where the user puts it.
         if (!live) {
             shift = burnInShift(SystemClock.elapsedRealtime())
+            show(appearance.wandered(System.currentTimeMillis()))
         }
         lit = true
         invalidate()
@@ -85,8 +90,14 @@ class LedView(
     fun setAppearance(value: Appearance) {
         if (value == appearance) return
         appearance = value
-        painter = null
+        show(if (live) value else value.wandered(System.currentTimeMillis()))
         invalidate()
+    }
+
+    private fun show(look: Appearance) {
+        if (look == shownLook) return
+        shownLook = look
+        painter = null
     }
 
     override fun onAttachedToWindow() {
@@ -142,7 +153,7 @@ class LedView(
     }
 
     private fun painter() = painter ?: LightPainter(
-        appearance,
+        shownLook,
         screenShape(this, width.toFloat(), height.toFloat()),
     ).also { painter = it }
 

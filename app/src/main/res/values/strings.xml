@@ -49,6 +49,8 @@
     <string name="position">Position</string>
     <string name="position_text">Drag the light to its place on the screen</string>
     <string name="position_hint">Drag anywhere to move the light.</string>
+    <string name="wander">Change place at random</string>
+    <string name="wander_text">Against burn-in: on the dark screen, the diode moves to a new place every minute. While you use the phone, tests show it at the position you chose.</string>
     <string name="blink">Blinking</string>
     <string name="blink_on">Light</string>
     <string name="blink_off">Pause</string>

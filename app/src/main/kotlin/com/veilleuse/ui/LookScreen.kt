@@ -88,6 +88,11 @@ fun LookScreen(
                         onDraft(null)
                         edit { it.copy(appearance = change(it.appearance)) }
                     }
+                    if (saved.style == LedStyle.DIODE) {
+                        SwitchRow(R.string.wander, saved.wander, R.string.wander_text) { on ->
+                            edit { it.copy(appearance = it.appearance.copy(wander = on)) }
+                        }
+                    }
                     if (saved.style != LedStyle.EDGE) {
                         ActionRow(R.string.position, stringResource(R.string.position_text), onClick = onPosition)
                     }

@@ -1,6 +1,7 @@
 package com.veilleuse.core
 
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 data class Point(val x: Float, val y: Float)
 
@@ -112,6 +113,22 @@ fun cornerDotCenter(look: Appearance, screen: Screen): Point {
  * clock, so a new session continues where the last one stopped.
  */
 fun burnInShift(elapsedMs: Long): Point = SHIFTS[(elapsedMs / SHIFT_INTERVAL_MS).mod(SHIFTS.size)]
+
+/**
+ * The look with the diode at its random place for this minute, if the user wants that. The time
+ * decides the place, so every frame within the minute agrees on it.
+ */
+fun Appearance.wandered(timeMs: Long): Appearance {
+    if (!wander || style != LedStyle.DIODE) return this
+    val random = Random(timeMs / WANDER_INTERVAL_MS)
+    fun place() = WANDER_MARGIN + random.nextFloat() * (1 - 2 * WANDER_MARGIN)
+    return copy(x = place(), y = place())
+}
+
+private const val WANDER_INTERVAL_MS = 60_000L
+
+/** Fraction of the screen that stays free at each edge, away from rounded corners and most cameras. */
+private const val WANDER_MARGIN = 0.08f
 
 private const val SHIFT_INTERVAL_MS = 90_000L
 private val SHIFTS = listOf(

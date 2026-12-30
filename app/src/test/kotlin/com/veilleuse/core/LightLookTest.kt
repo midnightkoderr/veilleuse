@@ -104,6 +104,22 @@ class LightLookTest {
     }
 
     @Test
+    fun `a wandering diode changes its place every minute and stays away from the edges`() {
+        val look = Appearance(wander = true)
+        val places = (0L..200L).map { look.wandered(it * 60_000) }
+        assertTrue(places.all { it.x in 0.07f..0.93f && it.y in 0.07f..0.93f })
+        assertTrue(places.zipWithNext().all { (a, b) -> a != b })
+        assertEquals(look.wandered(60_000), look.wandered(119_999))
+    }
+
+    @Test
+    fun `only the diode wanders, and only if the user wants it`() {
+        for (look in listOf(Appearance(), Appearance(LedStyle.CUTOUT_RING, wander = true))) {
+            assertEquals(look, look.wandered(60_000))
+        }
+    }
+
+    @Test
     fun `dragging moves the diode and the ring but not the edge light`() {
         val screen = Screen(width = 1000f, height = 2000f, density = 2f)
         val diode = Appearance(x = 0.5f, y = 0.5f)

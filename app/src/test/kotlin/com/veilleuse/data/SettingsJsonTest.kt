@@ -23,7 +23,7 @@ class SettingsJsonTest {
             enabled = false,
             defaultColor = -5,
             blink = Blink(BlinkPattern.CUSTOM, 200, 2500),
-            appearance = Appearance(LedStyle.EDGE, 7.3f, 0.1f, 0.2f, -3f, 4f, 5f, 6f, EdgeShape.LEFT_CORNER),
+            appearance = Appearance(LedStyle.EDGE, 7.3f, 0.1f, 0.2f, -3f, 4f, 5f, 6f, EdgeShape.LEFT_CORNER, true),
             queueMode = QueueMode.HIGHEST_PRIORITY,
             brightness = 0.5f,
             timeoutMinutes = 0,
