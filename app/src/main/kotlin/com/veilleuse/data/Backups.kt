@@ -47,7 +47,7 @@ class Backups(context: Context, private val settings: SettingsRepository) {
                 output.use { it.write(text.toByteArray()) }
             } catch (e: Exception) {
                 // Half a backup is worse than none. The first error is the one worth reporting.
-                runCatching { DocumentsContract.deleteDocument(resolver, file) }
+                val _ = runCatching { DocumentsContract.deleteDocument(resolver, file) }
                 throw e
             }
         }
