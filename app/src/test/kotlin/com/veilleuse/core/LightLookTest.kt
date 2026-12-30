@@ -63,6 +63,57 @@ class LightLookTest {
     }
 
     @Test
+    fun `a box that fills a corner becomes a circle at its inner corner`() {
+        assertEquals(Box(60f, 30f, 120f, 90f), roundHole(Box(0f, 0f, 120f, 90f), 1000f, 2000f))
+        assertEquals(Box(880f, 30f, 940f, 90f), roundHole(Box(880f, 0f, 1000f, 90f), 1000f, 2000f))
+    }
+
+    @Test
+    fun `the exact hole is used in every rotation if it fits the reported box`() {
+        // The values of a OnePlus Nord 2.
+        val exact = parseHole("71,37:141,107")
+        val upright = Screen(1080f, 2400f, 2.55f)
+        val sideways = Screen(2400f, 1080f, 2.55f)
+        assertEquals(Box(71f, 37f, 141f, 107f), upright.cameraHole(Box(0f, 0f, 150f, 107f), exact, 0))
+        assertEquals(Box(37f, 939f, 107f, 1009f), sideways.cameraHole(Box(0f, 930f, 107f, 1080f), exact, 1))
+        assertEquals(Box(939f, 2293f, 1009f, 2363f), upright.cameraHole(Box(930f, 2293f, 1080f, 2400f), exact, 2))
+        assertEquals(Box(2293f, 71f, 2363f, 141f), sideways.cameraHole(Box(2293f, 0f, 2400f, 150f), exact, 3))
+    }
+
+    @Test
+    fun `an exact hole that is missing or somewhere else is ignored`() {
+        val reported = Box(480f, 20f, 520f, 60f)
+        assertEquals(reported, screen.cameraHole(reported, null, 0))
+        assertEquals(reported, screen.cameraHole(reported, Box(71f, 37f, 141f, 107f), 0))
+    }
+
+    @Test
+    fun `only a complete hole is read`() {
+        for (text in listOf("", "0,0", "-1,0:5,5", "9,9:3,3", "1,2:3,4:5,6", "a,b:c,d")) {
+            assertEquals(null, parseHole(text))
+        }
+    }
+
+    @Test
+    fun `the tall box of a Galaxy S24 becomes a circle at its lower end`() {
+        val reported = Box(511f, 0f, 569f, 103f)
+        assertEquals(Box(511f, 45f, 569f, 103f), Screen(1080f, 2340f, 3f).cameraHole(reported, null, 0))
+    }
+
+    @Test
+    fun `a tall box below the screen edge becomes a circle and not an oval`() {
+        assertEquals(Box(480f, 20f, 520f, 60f), roundHole(Box(480f, 10f, 520f, 70f), 1000f, 2000f))
+        assertEquals(Box(480f, 30f, 520f, 70f), roundHole(Box(480f, 5f, 520f, 95f), 1000f, 2000f))
+        assertEquals(Box(30f, 480f, 70f, 520f), roundHole(Box(5f, 480f, 95f, 520f), 2000f, 1000f))
+    }
+
+    @Test
+    fun `a pill stays a pill on a rotated screen`() {
+        val pill = Box(20f, 400f, 80f, 600f)
+        assertEquals(pill, roundHole(pill, 2000f, 1000f))
+    }
+
+    @Test
     fun `exact holes, pills and wide notches keep their shape`() {
         val boxes = listOf(Box(480f, 20f, 520f, 60f), Box(400f, 20f, 600f, 80f), Box(300f, 0f, 700f, 80f))
         for (box in boxes) assertEquals(box, roundHole(box, 1000f, 2000f))

@@ -43,20 +43,59 @@ fun Appearance.movedBy(dx: Float, dy: Float, screen: Screen): Appearance = when 
 
 /**
  * The camera inside the [box] a phone reports. Many phones extend that box to the edge of the screen,
- * so its middle is above the camera. Such a box gets replaced by the circle at its inner end. Wide
- * notches stay as they are.
+ * so its middle is above the camera. Such a box gets replaced by the circle at its inner end. A box
+ * that fills a corner of the screen says less about the size, so the circle is a typical one. In a
+ * box away from the edges, the camera is in the middle. Pills and wide notches stay as they are.
  */
 fun roundHole(box: Box, width: Float, height: Float): Box {
     val w = box.right - box.left
     val h = box.bottom - box.top
+    val besideEdge = box.left <= 0 || box.right >= width
+    val belowEdge = box.top <= 0 || box.bottom >= height
     return when {
+        besideEdge && belowEdge && maxOf(w, h) <= minOf(w, h) * MAX_HOLE_RATIO -> {
+            val size = minOf(w, h) * CORNER_HOLE_SIZE
+            val left = if (box.left <= 0) box.right - size else box.left
+            val top = if (box.top <= 0) box.bottom - size else box.top
+            Box(left, top, left + size, top + size)
+        }
         box.top <= 0 && w <= h * MAX_HOLE_RATIO -> box.copy(top = box.bottom - w)
         box.bottom >= height && w <= h * MAX_HOLE_RATIO -> box.copy(bottom = box.top + w)
         box.left <= 0 && h <= w * MAX_HOLE_RATIO -> box.copy(left = box.right - h)
         box.right >= width && h <= w * MAX_HOLE_RATIO -> box.copy(right = box.left + h)
+        // Pills and notches lie across the phone, so a box along it holds a single camera.
+        maxOf(w, h) <= minOf(w, h) * MAX_HOLE_RATIO || (h > w) == (height > width) -> {
+            val radius = minOf(w, h) / 2
+            val x = (box.left + box.right) / 2
+            val y = (box.top + box.bottom) / 2
+            Box(x - radius, y - radius, x + radius, y + radius)
+        }
         else -> box
     }
 }
+
+/** Reads a camera hole written as "left,top:right,bottom", or returns null if it is anything else. */
+fun parseHole(text: String): Box? {
+    val numbers = HOLE_FORMAT.matchEntire(text.trim())?.groupValues?.drop(1)?.map(String::toFloat) ?: return null
+    val (left, top, right, bottom) = numbers
+    return Box(left, top, right, bottom).takeIf { left < right && top < bottom }
+}
+
+/**
+ * The camera on this screen: the [exact] hole of the upright phone if it lies inside the [reported]
+ * box, or else the best guess from that box. An exact hole for another resolution fails that check.
+ */
+fun Screen.cameraHole(reported: Box, exact: Box?, rotation: Int): Box {
+    val sideways = rotation == 1 || rotation == 3
+    val turned = exact?.let {
+        val upright = Screen(if (sideways) height else width, if (sideways) width else height, density, it)
+        upright.upright((4 - rotation) % 4).hole // turning on by the rest of the circle turns it back
+    }
+    return turned?.takeIf { it in reported } ?: roundHole(reported, width, height)
+}
+
+private operator fun Box.contains(other: Box) =
+    other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
 
 /** The same screen as if the phone were held upright. [rotation] is one of the Surface.ROTATION values. */
 fun Screen.upright(rotation: Int): Screen {
@@ -144,6 +183,10 @@ private val SHIFTS = listOf(
 
 /** Anything wider than this is a notch and not a single camera. */
 private const val MAX_HOLE_RATIO = 1.5f
+
+/** Diameter of a camera compared to the shorter side of a box that fills a corner of the screen. */
+private const val CORNER_HOLE_SIZE = 2 / 3f
+private val HOLE_FORMAT = Regex("""(\d{1,5}),(\d{1,5}):(\d{1,5}),(\d{1,5})""")
 private const val DEFAULT_HOLE_RADIUS_DP = 12f
 private const val DEFAULT_HOLE_Y_DP = 20f
 private const val CORNER_MARGIN_DP = 6f

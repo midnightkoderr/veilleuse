@@ -1,5 +1,6 @@
 package com.veilleuse.overlay
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Path
 import android.graphics.RectF
@@ -10,7 +11,8 @@ import android.view.View
 import android.view.WindowManager
 import com.veilleuse.core.Box
 import com.veilleuse.core.Screen
-import com.veilleuse.core.roundHole
+import com.veilleuse.core.cameraHole
+import com.veilleuse.core.parseHole
 import com.veilleuse.core.upright
 
 /**
@@ -36,15 +38,33 @@ private fun Display?.shape(width: Float, height: Float, density: Float) = Screen
     width = width,
     height = height,
     density = density,
-    hole = this?.cutout?.let(::cameraHole)?.let { roundHole(it, width, height) },
     cornerRadius = maxOf(
         this?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0,
         this?.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0,
     ).toFloat(),
-)
+).let { screen ->
+    val reported = this?.cutout?.let(::reportedHole) ?: return@let screen
+    screen.copy(hole = screen.cameraHole(reported, publishedHole, rotation))
+}
+
+/**
+ * Some OnePlus, Oppo and Realme phones report only a rough box to apps, but publish the exact hole
+ * of the upright phone in a system property. The typo in its name is theirs.
+ */
+private val publishedHole: Box? by lazy {
+    systemProperty("ro.oplus.display.screenhole.positon")?.let(::parseHole)
+}
+
+/** There is no public way to read a property. Without this one, the reported box has to do. */
+@SuppressLint("PrivateApi")
+private fun systemProperty(name: String): String? = try {
+    Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as? String
+} catch (_: ReflectiveOperationException) {
+    null
+}
 
 /** The bounding box often reaches up to the screen edge; the path can have the hole's real shape. */
-private fun cameraHole(cutout: DisplayCutout): Box? {
+private fun reportedHole(cutout: DisplayCutout): Box? {
     val bounds = RectF(cutout.boundingRects.firstOrNull { !it.isEmpty } ?: return null)
     val exact = RectF()
     cutout.cutoutPath?.let { path ->
