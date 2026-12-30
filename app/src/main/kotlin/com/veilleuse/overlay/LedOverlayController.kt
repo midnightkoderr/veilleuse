@@ -32,6 +32,7 @@ import com.veilleuse.core.batterySignal
 import com.veilleuse.core.blockReason
 import com.veilleuse.core.gauge
 import com.veilleuse.core.testSignal
+import com.veilleuse.service.Message
 import com.veilleuse.service.MotionTrigger
 import com.veilleuse.service.SensorPocketGuard
 import java.util.Calendar
@@ -58,6 +59,7 @@ class LedOverlayController(
     private val ledState: LedStateManager,
     private val settingsFlow: StateFlow<LedSettings?>,
     private val draftLook: StateFlow<Appearance?>,
+    private val messages: Messages,
 ) {
     private val power = service.getSystemService(PowerManager::class.java)
     private val windows = service.getSystemService(WindowManager::class.java)
@@ -79,7 +81,16 @@ class LedOverlayController(
     private val motion = MotionTrigger(service, ::onMoved)
     private var lastGlance = -GLANCE_GAP_MS
 
-    private var view: LedView? = null
+    private var window: DarkScreen? = null
+    private val view: LedView? get() = window?.light
+
+    /** Replying needs the screen, so the light makes room like for a call. */
+    private val screenMessages = object : Messages by messages {
+        override fun reply(message: Message) {
+            dispatch(Event.YIELD)
+            messages.reply(message)
+        }
+    }
 
     /** The light above a screen in use: for trying it out, or all the time if the user wants that. */
     private var liveView: LedView? = null
@@ -149,6 +160,7 @@ class LedOverlayController(
         override fun run() {
             conditionsChanged()
             view?.gauge = gauge()
+            window?.shift(SystemClock.elapsedRealtime())
             if (session.phase == Phase.LIT) main.postDelayed(this, RECHECK_MS)
         }
     }
@@ -176,6 +188,7 @@ class LedOverlayController(
                 view?.split = settings.splitsLight
                 view?.setQueue(queue(settings))
                 view?.gauge = gauge()
+                window?.setSignals(iconSignals(settings))
             }
         }
         scope.launch {
@@ -252,6 +265,9 @@ class LedOverlayController(
         return ledState.state.value.queue(settings.queueMode, hideBattery = settings.respectDnd && dnd)
     }
 
+    private fun iconSignals(settings: LedSettings): List<LedSignal> =
+        if (settings.darkIcons) queue(settings) else emptyList()
+
     private fun gauge(): Gauge? = settingsFlow.value?.let {
         gauge(ledState.state.value.transfers, battery, it, SystemClock.elapsedRealtime())
     }
@@ -290,9 +306,13 @@ class LedOverlayController(
             main.postDelayed(wake, FRAME_MS)
         }
         main.postDelayed(wake, FIRST_DRAW_TIMEOUT_MS)
+        val newWindow = DarkScreen(service, newView, screenMessages)
+        newWindow.readable = settings.readMessages
+        newWindow.setSignals(iconSignals(settings))
+        newWindow.shift(SystemClock.elapsedRealtime())
         try {
-            windows.addView(newView, layoutParams(settings))
-            view = newView
+            windows.addView(newWindow, layoutParams(settings))
+            window = newWindow
         } catch (e: WindowManager.BadTokenException) {
             // The service was switched off a moment ago; stop() follows.
             Log.w(TAG, "Could not add the overlay", e)
@@ -316,7 +336,7 @@ class LedOverlayController(
      */
     @Suppress("DEPRECATION") // Deprecated for activities; other windows have no replacement.
     private fun setTurnScreenOn(on: Boolean) {
-        val current = view ?: return
+        val current = window ?: return
         val params = current.layoutParams as WindowManager.LayoutParams
         val flag = WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         if (!on && params.flags and flag == 0) return
@@ -339,8 +359,8 @@ class LedOverlayController(
     }
 
     private fun removeWindow() {
-        view?.let { windows.removeViewImmediate(it) }
-        view = null
+        window?.let { windows.removeViewImmediate(it) }
+        window = null
     }
 
     /** Shows, updates or removes the light above the screen in use. */

@@ -53,6 +53,10 @@ data class LedSettings(
     val showWhileUsing: Boolean = false,
     /** After the time limit, shows the light again for a moment when the phone is picked up. */
     val lightOnMove: Boolean = false,
+    /** The icons of the waiting apps below the camera, on the dark screen. */
+    val darkIcons: Boolean = false,
+    /** Tapping such an icon shows the message, even on a locked phone. */
+    val readMessages: Boolean = false,
 ) {
     /** Whether several lights show at the same time, each on its own part of the line. */
     val splitsLight: Boolean get() = queueMode == QueueMode.SPLIT && appearance.isLine

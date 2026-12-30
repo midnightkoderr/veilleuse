@@ -34,6 +34,13 @@
             android:exported="true"
             android:launchMode="singleTop" />
 
+        <activity
+            android:name=".ReplyActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- One launcher entry per app icon. Only the chosen one is enabled. See AppIcon. -->
         <activity-alias
             android:name=".icon.GLOW"

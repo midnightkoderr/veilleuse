@@ -19,6 +19,17 @@ fun ExtrasScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
             }
             Note(R.string.gauges_text)
         }
+        Section(R.string.dark_screen) {
+            SwitchRow(R.string.dark_icons, settings.darkIcons, R.string.dark_icons_text) { on ->
+                edit { it.copy(darkIcons = on) }
+            }
+            if (settings.darkIcons) {
+                SwitchRow(R.string.read_messages, settings.readMessages, R.string.read_messages_text) { on ->
+                    edit { it.copy(readMessages = on) }
+                }
+                if (settings.readMessages) Note(R.string.read_messages_privacy)
+            }
+        }
         Section(R.string.more_light) {
             SwitchRow(R.string.while_using, settings.showWhileUsing, R.string.while_using_text) { on ->
                 edit { it.copy(showWhileUsing = on) }

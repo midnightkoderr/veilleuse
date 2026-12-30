@@ -1,10 +1,12 @@
 package com.veilleuse.service
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
@@ -30,8 +32,8 @@ import kotlinx.coroutines.launch
  * Turns active notifications into [LedSignal]s. The system binds this service and keeps it alive,
  * so no foreground service (with its permanent notification and Android 14+ type rules) is needed.
  *
- * Titles and texts are read only to compare them with the user's rules. They are never logged or
- * stored. Android 15+ hides texts with one-time codes from listeners like this one, so a keyword
+ * Titles and texts are read to compare them with the user's rules, and when the user taps an icon on
+ * the dark screen to read the message (see [read]). They are never logged or stored. Android 15+ hides texts with one-time codes from listeners like this one, so a keyword
  * rule can't match those.
  */
 class LedNotificationListenerService : NotificationListenerService() {
@@ -42,6 +44,7 @@ class LedNotificationListenerService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         connected = true
+        instance = this
         settingsJob?.cancel()
         // Also runs once right away, which loads the notifications that are already there.
         settingsJob = scope.launch { app.settings.settings.filterNotNull().collect { rebuild() } }
@@ -61,6 +64,7 @@ class LedNotificationListenerService : NotificationListenerService() {
 
     private fun disconnect() {
         connected = false
+        instance = null
         settingsJob?.cancel()
         app.ledState.replaceNotifications(emptyList())
     }
@@ -181,6 +185,21 @@ class LedNotificationListenerService : NotificationListenerService() {
     companion object {
         @Volatile
         private var connected = false
+
+        /** Only while the system has bound the service, so it can't leak. */
+        @SuppressLint("StaticFieldLeak")
+        private var instance: LedNotificationListenerService? = null
+
+        private fun find(key: String): StatusBarNotification? = instance?.active()?.firstOrNull { it.key == key }
+
+        /** What the notification says right now, or null if it is gone or private. */
+        fun read(key: String): Message? = instance?.let { service -> find(key)?.let { readMessage(service, it) } }
+
+        fun icon(key: String): Drawable? = instance?.let { service -> find(key)?.let { statusIcon(service, it) } }
+
+        fun dismiss(key: String) {
+            instance?.cancelNotification(key)
+        }
 
         fun hasAccess(context: Context): Boolean =
             context.getSystemService(NotificationManager::class.java)

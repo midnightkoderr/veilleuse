@@ -47,6 +47,8 @@ class SettingsJsonTest {
             gaugePercent = true,
             showWhileUsing = true,
             lightOnMove = true,
+            darkIcons = true,
+            readMessages = true,
             appRules = mapOf("a.b" to AppRule(false, -1, Blink(BlinkPattern.HEARTBEAT)), "c" to AppRule()),
             keywordRules = listOf(KeywordRule("Ada \"A\"", KeywordTarget.TITLE, -2, Blink()), KeywordRule("x")),
         )

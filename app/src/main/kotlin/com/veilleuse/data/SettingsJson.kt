@@ -34,6 +34,8 @@ internal fun LedSettings.toJson(): String = JSONObject()
     .put("gaugePercent", gaugePercent)
     .put("showWhileUsing", showWhileUsing)
     .put("lightOnMove", lightOnMove)
+    .put("darkIcons", darkIcons)
+    .put("readMessages", readMessages)
     .put(
         "appRules",
         JSONObject().also { all ->
@@ -97,6 +99,8 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
         gaugePercent = o.optBoolean("gaugePercent", d.gaugePercent),
         showWhileUsing = o.optBoolean("showWhileUsing", d.showWhileUsing),
         lightOnMove = o.optBoolean("lightOnMove", d.lightOnMove),
+        darkIcons = o.optBoolean("darkIcons", d.darkIcons),
+        readMessages = o.optBoolean("readMessages", d.readMessages),
         appRules = o.optJSONObject("appRules")?.let { all ->
             all.keys().asSequence().mapNotNull { packageName ->
                 all.optJSONObject(packageName)?.let { rule ->

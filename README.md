@@ -22,6 +22,10 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 - Optional low-battery and charging indicators, and rings that fill up with the battery level or a download.
 - Optionally also above your apps while you use the phone, and again for a moment when you pick it up.
 
+**Messages on the dark screen (optional)**
+- The icons of the waiting apps below the camera.
+- Tap an icon to read the message, reply or mark it as read. This is off by default, because it also works while the phone is locked. Replying always needs the phone to be unlocked.
+
 **Battery and burn-in protection**
 - Pixel shifting to reduce AMOLED burn-in, and optionally a new random place for the diode every minute while the screen is dark.
 - Maximum blink timeouts and a low-battery auto-disable.
@@ -43,7 +47,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 ## Privacy
 
 - No `INTERNET` or `ACCESS_NETWORK_STATE` permission is declared.
-- Notification text, titles and contact names are never logged, saved or transmitted. They are processed in memory only.
+- Notification text, titles and contact names are never logged, saved or transmitted. They are processed in memory only. If you switch on reading messages on the dark screen, a message is read when you tap its icon and forgotten when it closes.
 - The contact and keyword rules you type yourself are saved on the device, so that they survive a restart.
 - Backups contain those rules, including contact names, as readable text. If the backup folder is synced, for example with a cloud service, they are uploaded with it.
 - The accessibility service cannot read screen content (`canRetrieveWindowContent="false"`).
