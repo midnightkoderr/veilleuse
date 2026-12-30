@@ -1,0 +1,59 @@
+# Veilleuse
+
+A realistic notification LED for AMOLED Android displays. Veilleuse draws a small, glowing hardware-style LED diode, not a camera-cutout ring, and includes the customization and reliability features expected from a notification light app.
+
+> **Status:** Early development. The current scope is the specification in [led.md](led.md). The README will be updated as features land.
+
+## Features (planned)
+
+**Visual modes**
+- **Hardware diode (default):** a small glowing LED (3–14 dp) in the status bar or freely placed on screen, with radial-gradient bloom that avoids lighting surrounding AMOLED pixels.
+- **Camera cutout ring:** a ring around the front camera hole, detected from display cutout insets.
+- **Edge or corner dot:** a minimal top-corner or edge glow.
+
+**Blink patterns**
+- Classic hardware pulse, breathing sine, double-blink heartbeat, and custom duty cycle (for example, 200 ms on and 2500 ms off for low battery drain).
+
+**Colors and rules**
+- Colors extracted from each app's icon, with per-app color and pattern overrides.
+- Contact and keyword rules, held in memory only.
+- Cycling through multiple unread apps, or prioritizing the highest-priority app.
+- Optional low-battery and charging indicators.
+
+**Battery and burn-in protection**
+- Pixel shifting to reduce AMOLED burn-in.
+- Maximum blink timeouts and a low-battery auto-disable.
+- Pocket and face-down detection, Do Not Disturb support and bedtime schedules.
+- Pure black overlay on the lock screen and AOD, with double-tap to wake.
+
+**Setup**
+- A guided checklist for notification access, accessibility overlay, battery optimization exemption, and OEM-specific settings. Optional Shizuku integration is included.
+
+## Privacy
+
+- No `INTERNET` or `ACCESS_NETWORK_STATE` permission is declared.
+- Notification text, titles and contact names are never logged, saved or transmitted. They are processed in memory only.
+- The accessibility service cannot read screen content (`canRetrieveWindowContent="false"`).
+- No Google Play Services or Firebase dependencies.
+
+## Requirements
+
+- An Android device with notification access and accessibility overlay permission.
+- Minimum Android version: Android 13.
+- Target Android version: Android 17. Android 12–15 overlay and foreground service behavior is part of the design.
+
+## Building
+
+Builds run in CI/CD (for example, GitHub Actions) for reproducible results. Do not build locally as part of the normal workflow.
+
+## Contributing
+
+Follow the commit, branch and release rules in [../git_rules.md](../git_rules.md). Commits use Conventional Commits.
+
+## License
+
+Licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+---
+
+Disclaimer: AI-assisted tools were used during the development and documentation of this project.
