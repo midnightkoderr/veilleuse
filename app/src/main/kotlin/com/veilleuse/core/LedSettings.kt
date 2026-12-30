@@ -43,6 +43,8 @@ data class LedSettings(
     val chargingLight: Boolean = false,
     val appRules: Map<String, AppRule> = emptyMap(),
     val keywordRules: List<KeywordRule> = emptyList(),
+    val theme: AppTheme = AppTheme.BLACK,
+    val icon: AppIcon = AppIcon.GLOW,
 ) {
     companion object {
         val BRIGHTNESS = 0.01f..1f

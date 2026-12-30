@@ -1,6 +1,8 @@
 package com.veilleuse.data
 
+import com.veilleuse.core.AppIcon
 import com.veilleuse.core.AppRule
+import com.veilleuse.core.AppTheme
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
 import com.veilleuse.core.BlinkPattern
@@ -35,6 +37,8 @@ class SettingsJsonTest {
             lowBatteryLight = true,
             lowBatteryPercent = 4,
             chargingLight = true,
+            theme = AppTheme.LIGHT,
+            icon = AppIcon.MOON,
             appRules = mapOf("a.b" to AppRule(false, -1, Blink(BlinkPattern.HEARTBEAT)), "c" to AppRule()),
             keywordRules = listOf(KeywordRule("Ada \"A\"", KeywordTarget.TITLE, -2, Blink()), KeywordRule("x")),
         )

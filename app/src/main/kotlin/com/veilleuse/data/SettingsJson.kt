@@ -27,6 +27,8 @@ internal fun LedSettings.toJson(): String = JSONObject()
     .put("lowBatteryLight", lowBatteryLight)
     .put("lowBatteryPercent", lowBatteryPercent)
     .put("chargingLight", chargingLight)
+    .put("theme", theme.name)
+    .put("icon", icon.name)
     .put(
         "appRules",
         JSONObject().also { all ->
@@ -83,6 +85,8 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
         lowBatteryLight = o.optBoolean("lowBatteryLight", d.lowBatteryLight),
         lowBatteryPercent = o.optInt("lowBatteryPercent", d.lowBatteryPercent).coerceIn(LedSettings.PERCENT),
         chargingLight = o.optBoolean("chargingLight", d.chargingLight),
+        theme = o.optEnum("theme", d.theme),
+        icon = o.optEnum("icon", d.icon),
         appRules = o.optJSONObject("appRules")?.let { all ->
             all.keys().asSequence().mapNotNull { packageName ->
                 all.optJSONObject(packageName)?.let { rule ->
