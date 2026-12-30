@@ -29,11 +29,16 @@ import com.veilleuse.overlay.LightPainter
 /**
  * The upper part of this phone with the light in its place. All lights except the ring are slightly
  * enlarged; the ring has to fit the camera. The light also shines on the page around the phone.
- * [lights] must not be empty; they take turns.
+ * [lights] must not be empty; they take turns or blink [together].
  */
 @Composable
-fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Modifier = Modifier) {
-    val light = rememberBlinkingLight(lights)
+fun PhonePreview(
+    look: Appearance,
+    lights: List<Pair<Int, Blink>>,
+    together: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val light = rememberBlinkingLight(lights, together)
     val phone = rememberPhoneShape()
     Spacer(
         modifier
@@ -60,7 +65,7 @@ fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
                     )
                 }
                 onDrawBehind {
-                    val glow = Color(light.color)
+                    val glow = Color(light.colors.first())
                     drawRect(
                         Brush.radialGradient(
                             listOf(glow.copy(alpha = GLOW * light.level), glow.copy(alpha = 0f)),
@@ -73,7 +78,7 @@ fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
                         translate(left, top) {
                             if (hole != null) drawCamera(hole)
                             drawIntoCanvas {
-                                painter.draw(it.nativeCanvas, light.color, light.level, Point(0f, 0f))
+                                painter.draw(it.nativeCanvas, light.colors, light.level, Point(0f, 0f))
                             }
                         }
                     }

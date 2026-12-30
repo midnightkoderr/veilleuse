@@ -1,7 +1,7 @@
 package com.veilleuse.core
 
-/** What to do with several unread apps. */
-enum class QueueMode { CYCLE, HIGHEST_PRIORITY }
+/** What to do with several unread apps. Only the ring can be split; other styles take turns instead. */
+enum class QueueMode { SPLIT, CYCLE, HIGHEST_PRIORITY }
 
 /** Null fields fall back to the automatic color and the default blink. */
 data class AppRule(
@@ -25,7 +25,7 @@ data class LedSettings(
     val defaultColor: Int = 0xFF2979FF.toInt(),
     val blink: Blink = Blink(),
     val appearance: Appearance = Appearance(),
-    val queueMode: QueueMode = QueueMode.CYCLE,
+    val queueMode: QueueMode = QueueMode.SPLIT,
     /** Panel brightness while the light is showing, from 0.01 to 1. */
     val brightness: Float = 0.3f,
     /** Longest time the light may blink without a new event; 0 means no limit. */
@@ -46,6 +46,9 @@ data class LedSettings(
     val theme: AppTheme = AppTheme.BLACK,
     val icon: AppIcon = AppIcon.GLOW,
 ) {
+    /** Whether several lights show at the same time, each on its own part of the ring. */
+    val splitsRing: Boolean get() = queueMode == QueueMode.SPLIT && appearance.style == LedStyle.CUTOUT_RING
+
     companion object {
         val BRIGHTNESS = 0.01f..1f
         val TIMEOUT_MINUTES = 0..24 * 60

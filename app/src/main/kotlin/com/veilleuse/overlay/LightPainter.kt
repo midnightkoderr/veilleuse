@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import com.veilleuse.core.Appearance
@@ -15,6 +16,7 @@ import com.veilleuse.core.Screen
 import com.veilleuse.core.cornerDotCenter
 import com.veilleuse.core.diodeCenter
 import com.veilleuse.core.ringBox
+import com.veilleuse.core.ringParts
 import kotlin.math.roundToInt
 
 /** Draws one light onto a black background. It works on any canvas, including Compose's native one. */
@@ -26,16 +28,21 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
     /** Gradients are drawn at a fixed size and scaled, so each color needs only one. */
     private val gradients = HashMap<Int, Shader>()
 
-    private val ring by lazy { ringPath() }
+    /** The ring, cut into as many parts as there are colors. Each number of parts is made only once. */
+    private val rings = HashMap<Int, List<Path>>()
 
-    /** [level] is the brightness from 0 to 1. */
-    fun draw(canvas: Canvas, color: Int, level: Float, shift: Point) {
+    /**
+     * [level] is the brightness from 0 to 1. The ring shows all [colors], each on its own part. The
+     * other styles only show the first one.
+     */
+    fun draw(canvas: Canvas, colors: List<Int>, level: Float, shift: Point) {
+        val color = colors.firstOrNull() ?: return
         if (level <= 0f) return
         val save = canvas.save()
         canvas.translate(shift.x, shift.y)
         when (look.style) {
             LedStyle.DIODE -> drawDiode(canvas, color, level)
-            LedStyle.CUTOUT_RING -> drawRing(canvas, color, level)
+            LedStyle.CUTOUT_RING -> drawRing(canvas, colors, level)
             LedStyle.EDGE -> if (look.edgeShape == EdgeShape.TOP_GLOW) {
                 drawTopGlow(canvas, color, level)
             } else {
@@ -82,16 +89,30 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
         canvas.drawCircle(center.x, center.y, look.sizeDp * screen.density / 4, fill)
     }
 
-    private fun drawRing(canvas: Canvas, color: Int, level: Float) {
+    private fun drawRing(canvas: Canvas, colors: List<Int>, level: Float) {
+        val parts = rings.getOrPut(colors.size) { cutRing(colors.size) }
+        for (index in parts.indices) drawRingPart(canvas, parts[index], colors[index], level)
+    }
+
+    private fun drawRingPart(canvas: Canvas, part: Path, color: Int, level: Float) {
         fun line(width: Float, lineColor: Int, alpha: Float) {
             stroke.strokeWidth = look.ringStrokeDp * screen.density * width
             stroke.color = withAlpha(lineColor, alpha * level)
-            canvas.drawPath(ring, stroke)
+            canvas.drawPath(part, stroke)
         }
         line(3f, color, 0.08f)
         line(1.8f, color, 0.2f)
         line(1f, color, 1f)
         line(0.35f, mixWithWhite(color, 0.6f), 1f)
+    }
+
+    private fun cutRing(count: Int): List<Path> {
+        val ring = ringPath()
+        if (count == 1) return listOf(ring)
+        val measure = PathMeasure(ring, false)
+        val gap = look.ringStrokeDp * screen.density * GAP
+        return ringParts(measure.length, count, gap, closed = look.ringShape != RingShape.NOTCH)
+            .map { (start, end) -> Path().also { measure.getSegment(start, end, it, true) } }
     }
 
     /** Clockwise from the middle of the top. A notch goes from its left end to its right end. */
@@ -161,5 +182,8 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
         /** Radius of the halo compared to the diode. Everything beyond it stays off. */
         const val HALO = 3f
         const val GRADIENT_RADIUS = 100f
+
+        /** Space between the parts of a split ring, compared to its thickness. */
+        const val GAP = 2f
     }
 }

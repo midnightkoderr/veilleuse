@@ -57,11 +57,14 @@ fun HomeScreen(app: VeilleuseApp, settings: LedSettings, onOpen: (Place) -> Unit
             PhonePreview(
                 settings.appearance,
                 lights,
+                settings.splitsRing,
                 Modifier
                     .fillMaxWidth()
                     .height(210.dp),
             )
-            Header(settings.enabled, queue.size) { on -> app.settings.edit { it.copy(enabled = on) } }
+            Header(settings.enabled, queue.size, settings.splitsRing) { on ->
+                app.settings.edit { it.copy(enabled = on) }
+            }
             if (!setup.canLight) {
                 Section {
                     ActionRow(
@@ -89,7 +92,7 @@ fun HomeScreen(app: VeilleuseApp, settings: LedSettings, onOpen: (Place) -> Unit
 
 /** The name of the app, what the light is about to do, and its main switch. */
 @Composable
-private fun Header(enabled: Boolean, waiting: Int, onChange: (Boolean) -> Unit) {
+private fun Header(enabled: Boolean, waiting: Int, together: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -108,6 +111,7 @@ private fun Header(enabled: Boolean, waiting: Int, onChange: (Boolean) -> Unit) 
                 when {
                     !enabled -> stringResource(R.string.light_off)
                     waiting == 0 -> stringResource(R.string.no_lights)
+                    together -> pluralStringResource(R.plurals.waiting_lights_together, waiting, waiting)
                     else -> pluralStringResource(R.plurals.waiting_lights, waiting, waiting)
                 },
                 style = MaterialTheme.typography.bodyMedium,

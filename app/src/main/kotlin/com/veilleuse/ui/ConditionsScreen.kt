@@ -25,6 +25,7 @@ fun ConditionsScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
             Chips(QueueMode.entries, settings.queueMode, { stringResource(it.title) }) { mode ->
                 edit { it.copy(queueMode = mode) }
             }
+            if (settings.queueMode == QueueMode.SPLIT) Note(R.string.queue_split_text)
         }
         Section(R.string.timeout) {
             // A restored backup may contain a time that isn't in the list.
@@ -79,6 +80,7 @@ private fun timeoutName(minutes: Int): String = when {
 
 private val QueueMode.title: Int
     get() = when (this) {
+        QueueMode.SPLIT -> R.string.queue_split
         QueueMode.CYCLE -> R.string.queue_cycle
         QueueMode.HIGHEST_PRIORITY -> R.string.queue_priority
     }

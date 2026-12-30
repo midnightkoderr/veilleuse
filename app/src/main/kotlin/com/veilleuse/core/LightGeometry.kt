@@ -156,6 +156,22 @@ fun ringBox(look: Appearance, screen: Screen): Box {
     return Box(centerX - halfWidth, centerY - halfHeight, centerX + halfWidth, centerY + halfHeight)
 }
 
+/**
+ * Where each of [count] equal parts of a line starts and ends, with a [gap] between them. On a
+ * [closed] line, there is also a gap between the last part and the first one.
+ */
+fun ringParts(length: Float, count: Int, gap: Float, closed: Boolean): List<Pair<Float, Float>> {
+    if (count <= 1) return listOf(0f to length)
+    val space = minOf(gap, length / count * MAX_GAP)
+    val gaps = if (closed) count else count - 1
+    val part = (length - space * gaps) / count
+    val first = if (closed) space / 2 else 0f
+    return List(count) { index ->
+        val start = first + index * (part + space)
+        start to start + part
+    }
+}
+
 /** As close to the corner as the rounding of the screen allows. */
 fun cornerDotCenter(look: Appearance, screen: Screen): Point {
     val rounding = screen.cornerRadius * (1 - 1 / sqrt(2f))
@@ -205,6 +221,9 @@ private const val MAX_HOLE_RATIO = 1.5f
 
 /** Width of a pill around a single camera, compared to its height. */
 private const val PILL_RATIO = 2.2f
+
+/** The gaps of a split ring may take up this much of it, however many parts there are. */
+private const val MAX_GAP = 0.4f
 
 /** Diameter of a camera compared to the shorter side of a box that fills a corner of the screen. */
 private const val CORNER_HOLE_SIZE = 2 / 3f

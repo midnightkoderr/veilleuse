@@ -86,6 +86,25 @@ class LightLookTest {
     }
 
     @Test
+    fun `a split ring has equal parts with gaps between them`() {
+        assertEquals(listOf(0f to 100f), ringParts(100f, 1, 10f, closed = true))
+        assertEquals(listOf(5f to 45f, 55f to 95f), ringParts(100f, 2, 10f, closed = true))
+        assertEquals(listOf(0f to 45f, 55f to 100f), ringParts(100f, 2, 10f, closed = false))
+        val many = ringParts(100f, 20, 10f, closed = true)
+        assertEquals(20, many.size)
+        assertTrue(many.all { (start, end) -> end - start > 2 })
+        assertTrue(many.zipWithNext().all { (a, b) -> b.first > a.second })
+    }
+
+    @Test
+    fun `only the ring shows several lights at once`() {
+        val ring = LedSettings(appearance = Appearance(LedStyle.CUTOUT_RING), queueMode = QueueMode.SPLIT)
+        assertTrue(ring.splitsRing)
+        assertEquals(false, ring.copy(appearance = Appearance(LedStyle.DIODE)).splitsRing)
+        assertEquals(false, ring.copy(queueMode = QueueMode.CYCLE).splitsRing)
+    }
+
+    @Test
     fun `a hole reported up to the screen edge becomes the circle around the camera`() {
         assertEquals(Box(480f, 40f, 520f, 80f), roundHole(Box(480f, 0f, 520f, 80f), 1000f, 2000f))
         assertEquals(Box(40f, 480f, 80f, 520f), roundHole(Box(0f, 480f, 80f, 520f), 2000f, 1000f))

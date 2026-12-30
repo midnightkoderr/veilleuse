@@ -78,7 +78,7 @@ fun PositionScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
                 val screen = screenShape(view, size.width, size.height)
                 val painter = LightPainter(look, screen)
                 onDrawBehind {
-                    drawIntoCanvas { painter.draw(it.nativeCanvas, settings.defaultColor, 1f, Point(0f, 0f)) }
+                    drawIntoCanvas { painter.draw(it.nativeCanvas, listOf(settings.defaultColor), 1f, Point(0f, 0f)) }
                 }
             },
         contentAlignment = Alignment.Center,

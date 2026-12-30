@@ -21,6 +21,10 @@
         <item quantity="one">%d light will blink when the screen is off</item>
         <item quantity="other">%d lights will take turns when the screen is off</item>
     </plurals>
+    <plurals name="waiting_lights_together">
+        <item quantity="one">%d light will blink when the screen is off</item>
+        <item quantity="other">%d lights will share the ring when the screen is off</item>
+    </plurals>
     <string name="style">Style</string>
     <string name="style_diode">Diode</string>
     <string name="style_ring">Camera ring</string>
@@ -101,6 +105,8 @@
     <string name="conditions">When to blink</string>
     <string name="conditions_text">Time limit, bedtime, pocket and battery</string>
     <string name="several_apps">Several apps</string>
+    <string name="queue_split">All at once</string>
+    <string name="queue_split_text">Each light gets its own part of the camera ring. The diode and the edge light can\'t be split, so there the lights take turns.</string>
     <string name="queue_cycle">Take turns</string>
     <string name="queue_priority">Most important only</string>
     <string name="timeout">Stop after</string>

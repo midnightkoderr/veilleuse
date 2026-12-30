@@ -17,8 +17,9 @@ import com.veilleuse.core.levelAt
 import com.veilleuse.core.wandered
 
 /**
- * A black screen with one blinking light that moves on to the next signal after every blink. A [live]
- * view has no background, so that the light can be tried out above whatever is on the screen.
+ * A black screen with one blinking light that moves on to the next signal after every blink. A ring
+ * can also be [split], and then blinks for all signals at once. A [live] view has no background, so
+ * that the light can be tried out above whatever is on the screen.
  */
 @SuppressLint("ViewConstructor")
 class LedView(
@@ -38,7 +39,18 @@ class LedView(
             invalidate()
         }
 
+    /** Whether the ring shows all signals at once. */
+    var split = false
+        set(value) {
+            if (value == field) return
+            field = value
+            startOver()
+        }
+
     private var queue: List<LedSignal> = emptyList()
+
+    /** What the current blink shows. */
+    private var colors: List<Int> = emptyList()
     private var index = -1
     private var lit = false
     private var litSince = 0L
@@ -67,7 +79,9 @@ class LedView(
     /** Moves on to the next signal. Until the blink is over, every frame requests the next one. */
     private val startBlink = Runnable {
         if (queue.isEmpty()) return@Runnable
-        index = (index + 1) % queue.size
+        // Together, all of them follow the most important one.
+        index = if (split) 0 else (index + 1) % queue.size
+        colors = if (split) queue.map { it.color } else listOf(queue[index].color)
         litSince = SystemClock.uptimeMillis()
         // Moving only between blinks keeps it invisible. The live light stays where the user puts it.
         if (!live) {
@@ -81,6 +95,10 @@ class LedView(
     fun setQueue(signals: List<LedSignal>) {
         if (signals == queue) return
         queue = signals
+        startOver()
+    }
+
+    private fun startOver() {
         index = -1 // the next blink starts at the first signal
         lit = false
         invalidate()
@@ -129,7 +147,7 @@ class LedView(
     override fun onDraw(canvas: Canvas) {
         if (!live) canvas.drawColor(Color.BLACK)
         if (steady) {
-            queue.firstOrNull()?.let { painter().draw(canvas, it.color, 1f, shift) }
+            queue.firstOrNull()?.let { painter().draw(canvas, listOf(it.color), 1f, shift) }
         } else if (lit) {
             drawLight(canvas)
         }
@@ -143,7 +161,7 @@ class LedView(
         val signal = queue[index]
         val elapsed = SystemClock.uptimeMillis() - litSince
         if (elapsed < signal.blink.onMs) {
-            painter().draw(canvas, signal.color, signal.blink.levelAt(elapsed), shift)
+            painter().draw(canvas, colors, signal.blink.levelAt(elapsed), shift)
             postInvalidateOnAnimation()
         } else {
             // This frame has no light, and no other is drawn until the next blink.
