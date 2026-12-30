@@ -8,7 +8,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 
 **Visual modes**
 - **Hardware diode (default):** a small glowing LED (3–14 dp) in the status bar or freely placed on screen, with radial-gradient bloom that avoids lighting surrounding AMOLED pixels.
-- **Camera cutout ring:** a ring around the front camera hole. Its place comes from the display and can be adjusted while the light shows live around the camera.
+- **Camera cutout ring:** a ring around the front camera hole. Its place comes from the display and can be adjusted while the light shows live around the camera: shape (circle, pill or notch), width, height, distance and thickness, and its position in steps of one pixel.
 - **Edge or corner dot:** a minimal top-corner or edge glow.
 
 **Blink patterns**
@@ -17,7 +17,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 **Colors and rules**
 - Colors extracted from each app's icon, with per-app color and pattern overrides.
 - Contact and keyword rules, matched against notifications in memory only.
-- Cycling through multiple unread apps, or prioritizing the highest-priority app.
+- Several unread apps at once, each on its own part of the camera ring. They can also take turns, as they always do with the other styles, or only the most important one shows.
 - Optional low-battery and charging indicators.
 
 **Battery and burn-in protection**
