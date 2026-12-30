@@ -16,7 +16,7 @@ internal fun LedSettings.toJson(): String = JSONObject()
     .put("appearance", appearance.toJsonObject())
     .put("queueMode", queueMode.name)
     .put("brightness", brightness.toDouble())
-    .put("timeoutMinutes", timeoutMinutes)
+    .put("timeoutSeconds", timeoutSeconds)
     .put("ignoreSilent", ignoreSilent)
     .put("respectDnd", respectDnd)
     .put("pocketDetection", pocketDetection)
@@ -84,7 +84,7 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
         appearance = o.optJSONObject("appearance")?.toAppearance() ?: d.appearance,
         queueMode = o.optEnum("queueMode", d.queueMode),
         brightness = o.optFloat("brightness", d.brightness, LedSettings.BRIGHTNESS),
-        timeoutMinutes = o.optInt("timeoutMinutes", d.timeoutMinutes).coerceIn(LedSettings.TIMEOUT_MINUTES),
+        timeoutSeconds = o.optTimeoutSeconds(d.timeoutSeconds),
         ignoreSilent = o.optBoolean("ignoreSilent", d.ignoreSilent),
         respectDnd = o.optBoolean("respectDnd", d.respectDnd),
         pocketDetection = o.optBoolean("pocketDetection", d.pocketDetection),
@@ -183,6 +183,17 @@ private fun JSONObject.toAppearance(): Appearance {
         ringWidthDp = float("ringWidthDp", d.ringWidthDp, Appearance.RING_SIZE_DP),
         ringHeightDp = float("ringHeightDp", d.ringHeightDp, Appearance.RING_SIZE_DP),
     )
+}
+
+/** Older files contain whole minutes. */
+private fun JSONObject.optTimeoutSeconds(default: Int): Int {
+    val range = LedSettings.TIMEOUT_SECONDS
+    val fallback = if (has("timeoutMinutes")) {
+        optInt("timeoutMinutes", default / 60).coerceIn(0, range.last / 60) * 60
+    } else {
+        default
+    }
+    return optInt("timeoutSeconds", fallback).coerceIn(range)
 }
 
 /** The light is never see-through, so any alpha value in the file is ignored. */
