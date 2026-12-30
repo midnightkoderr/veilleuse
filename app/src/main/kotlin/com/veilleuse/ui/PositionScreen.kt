@@ -34,6 +34,7 @@ import com.veilleuse.R
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.Point
+import com.veilleuse.core.Screen
 import com.veilleuse.core.movedBy
 import com.veilleuse.overlay.LightPainter
 import com.veilleuse.overlay.screenShape
@@ -59,12 +60,12 @@ fun PositionScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
             .pointerInput(Unit) {
                 detectDragGestures { change, drag ->
                     change.consume()
-                    val screen = screenShape(size.width.toFloat(), size.height.toFloat(), density, null)
+                    val screen = Screen(size.width.toFloat(), size.height.toFloat(), density)
                     look = look.movedBy(drag.x, drag.y, screen)
                 }
             }
             .drawWithCache {
-                val screen = screenShape(size.width, size.height, density, view.rootWindowInsets)
+                val screen = screenShape(view, size.width, size.height)
                 val painter = LightPainter(look, screen)
                 onDrawBehind {
                     drawIntoCanvas { painter.draw(it.nativeCanvas, settings.defaultColor, 1f, Point(0f, 0f)) }

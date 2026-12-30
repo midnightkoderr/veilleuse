@@ -14,16 +14,25 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
+import com.veilleuse.core.Box
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
 import com.veilleuse.core.Screen
+import com.veilleuse.core.holeOrDefault
 import com.veilleuse.core.levelAt
 import com.veilleuse.overlay.LightPainter
+import com.veilleuse.overlay.phoneShape
 import kotlinx.coroutines.delay
 
 /** What a light looks like at the moment. Read it while drawing, so that nothing is composed again. */
@@ -56,22 +65,47 @@ fun rememberBlinkingLight(lights: List<Pair<Int, Blink>>): BlinkingLight {
     return light
 }
 
+/** The shape of this phone, with its own camera hole. */
+@Composable
+fun rememberPhoneShape(): Screen {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration) { phoneShape(context) }
+}
+
+/** The camera hole in a picture of the phone. */
+fun DrawScope.drawCamera(hole: Box) {
+    val size = Size(hole.right - hole.left, hole.bottom - hole.top)
+    drawRoundRect(CameraColor, Offset(hole.left, hole.top), size, CornerRadius(size.minDimension / 2))
+}
+
 /**
- * The real light in its real size, on a small piece of a black screen. The diode sits in the middle,
- * wherever its place on the screen is. [lights] must not be empty; they take turns.
+ * The real light in its real size, on a small piece of a black screen. The diode and the camera sit in
+ * the middle, wherever their place on the screen is. [lights] must not be empty; they take turns.
  */
 @Composable
 fun LightPreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Modifier = Modifier) {
     val light = rememberBlinkingLight(lights)
+    val phone = rememberPhoneShape()
     val shown = if (look.style == LedStyle.DIODE) look.copy(x = 0.5f, y = 0.5f) else look
     Spacer(
         modifier
             .background(Color.Black)
             .clipToBounds()
             .drawWithCache {
-                val screen = Screen(size.width, size.height, density, cornerRadius = CORNER_DP * density)
+                val camera = phone.holeOrDefault()
+                val halfWidth = (camera.right - camera.left) / 2
+                val halfHeight = (camera.bottom - camera.top) / 2
+                val hole = Box(
+                    left = size.width / 2 - halfWidth,
+                    top = size.height / 2 - halfHeight,
+                    right = size.width / 2 + halfWidth,
+                    bottom = size.height / 2 + halfHeight,
+                )
+                val screen = Screen(size.width, size.height, density, hole, CORNER_DP * density)
                 val painter = LightPainter(shown, screen)
                 onDrawBehind {
+                    if (look.style == LedStyle.CUTOUT_RING && phone.hole != null) drawCamera(hole)
                     drawIntoCanvas { painter.draw(it.nativeCanvas, light.color, light.level, Point(0f, 0f)) }
                 }
             },
@@ -80,3 +114,4 @@ fun LightPreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
 
 /** About as round as the cards that contain the preview. */
 private const val CORNER_DP = 28f
+private val CameraColor = Color(0xFF17171C)

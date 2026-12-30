@@ -56,6 +56,30 @@ class LightLookTest {
     }
 
     @Test
+    fun `a hole reported up to the screen edge becomes the circle around the camera`() {
+        assertEquals(Box(480f, 40f, 520f, 80f), roundHole(Box(480f, 0f, 520f, 80f), 1000f, 2000f))
+        assertEquals(Box(40f, 480f, 80f, 520f), roundHole(Box(0f, 480f, 80f, 520f), 2000f, 1000f))
+        assertEquals(Box(1920f, 480f, 1960f, 520f), roundHole(Box(1920f, 480f, 2000f, 520f), 2000f, 1000f))
+    }
+
+    @Test
+    fun `exact holes, pills and wide notches keep their shape`() {
+        val boxes = listOf(Box(480f, 20f, 520f, 60f), Box(400f, 20f, 600f, 80f), Box(300f, 0f, 700f, 80f))
+        for (box in boxes) assertEquals(box, roundHole(box, 1000f, 2000f))
+    }
+
+    @Test
+    fun `the camera is at the same place of the phone in every rotation`() {
+        val upright = screen.copy(hole = Box(100f, 20f, 140f, 60f))
+        val left = Screen(2000f, 1000f, 2f, Box(20f, 860f, 60f, 900f))
+        val upsideDown = screen.copy(hole = Box(860f, 1940f, 900f, 1980f))
+        val right = Screen(2000f, 1000f, 2f, Box(1940f, 100f, 1980f, 140f))
+        listOf(upright, left, upsideDown, right).forEachIndexed { rotation, rotated ->
+            assertEquals(upright, rotated.upright(rotation))
+        }
+    }
+
+    @Test
     fun `without a camera hole the ring is centered at the top`() {
         val box = ringBox(Appearance(), screen)
         assertEquals(500f, (box.left + box.right) / 2, 0.01f)

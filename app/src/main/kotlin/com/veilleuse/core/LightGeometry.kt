@@ -40,15 +40,55 @@ fun Appearance.movedBy(dx: Float, dy: Float, screen: Screen): Appearance = when 
     LedStyle.EDGE -> this
 }
 
-/** The middle line of the ring. Without a camera hole, it surrounds the place where one often is. */
+/**
+ * The camera inside the [box] a phone reports. Many phones extend that box to the edge of the screen,
+ * so its middle is above the camera. Such a box gets replaced by the circle at its inner end. Wide
+ * notches stay as they are.
+ */
+fun roundHole(box: Box, width: Float, height: Float): Box {
+    val w = box.right - box.left
+    val h = box.bottom - box.top
+    return when {
+        box.top <= 0 && w <= h * MAX_HOLE_RATIO -> box.copy(top = box.bottom - w)
+        box.bottom >= height && w <= h * MAX_HOLE_RATIO -> box.copy(bottom = box.top + w)
+        box.left <= 0 && h <= w * MAX_HOLE_RATIO -> box.copy(left = box.right - h)
+        box.right >= width && h <= w * MAX_HOLE_RATIO -> box.copy(right = box.left + h)
+        else -> box
+    }
+}
+
+/** The same screen as if the phone were held upright. [rotation] is one of the Surface.ROTATION values. */
+fun Screen.upright(rotation: Int): Screen {
+    fun turn(x: Float, y: Float) = when (rotation) {
+        1 -> Point(height - y, x)
+        2 -> Point(width - x, height - y)
+        3 -> Point(y, width - x)
+        else -> Point(x, y)
+    }
+    val sideways = rotation == 1 || rotation == 3
+    return copy(
+        width = if (sideways) height else width,
+        height = if (sideways) width else height,
+        hole = hole?.let {
+            val a = turn(it.left, it.top)
+            val b = turn(it.right, it.bottom)
+            Box(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
+        },
+    )
+}
+
+/** Without a camera hole, the place where one often is. */
+fun Screen.holeOrDefault(): Box = hole ?: Box(
+    left = width / 2 - DEFAULT_HOLE_RADIUS_DP * density,
+    top = (DEFAULT_HOLE_Y_DP - DEFAULT_HOLE_RADIUS_DP) * density,
+    right = width / 2 + DEFAULT_HOLE_RADIUS_DP * density,
+    bottom = (DEFAULT_HOLE_Y_DP + DEFAULT_HOLE_RADIUS_DP) * density,
+)
+
+/** The middle line of the ring. */
 fun ringBox(look: Appearance, screen: Screen): Box {
     val dp = screen.density
-    val hole = screen.hole ?: Box(
-        left = screen.width / 2 - DEFAULT_HOLE_RADIUS_DP * dp,
-        top = (DEFAULT_HOLE_Y_DP - DEFAULT_HOLE_RADIUS_DP) * dp,
-        right = screen.width / 2 + DEFAULT_HOLE_RADIUS_DP * dp,
-        bottom = (DEFAULT_HOLE_Y_DP + DEFAULT_HOLE_RADIUS_DP) * dp,
-    )
+    val hole = screen.holeOrDefault()
     val centerX = (hole.left + hole.right) / 2 + look.ringOffsetXDp * dp
     val centerY = (hole.top + hole.bottom) / 2 + look.ringOffsetYDp * dp
     val grow = (look.ringGapDp + look.ringStrokeDp / 2) * dp
@@ -85,6 +125,8 @@ private val SHIFTS = listOf(
     Point(0f, -3f),
 )
 
+/** Anything wider than this is a notch and not a single camera. */
+private const val MAX_HOLE_RATIO = 1.5f
 private const val DEFAULT_HOLE_RADIUS_DP = 12f
 private const val DEFAULT_HOLE_Y_DP = 20f
 private const val CORNER_MARGIN_DP = 6f

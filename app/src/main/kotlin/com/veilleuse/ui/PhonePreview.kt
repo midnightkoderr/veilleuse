@@ -27,12 +27,14 @@ import com.veilleuse.core.diodeCenter
 import com.veilleuse.overlay.LightPainter
 
 /**
- * The upper part of a dark phone with the light in its place, slightly enlarged. The light also
- * shines on the page around the phone. [lights] must not be empty; they take turns.
+ * The upper part of this phone with the light in its place. All lights except the ring are slightly
+ * enlarged; the ring has to fit the camera. The light also shines on the page around the phone.
+ * [lights] must not be empty; they take turns.
  */
 @Composable
 fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Modifier = Modifier) {
     val light = rememberBlinkingLight(lights)
+    val phone = rememberPhoneShape()
     Spacer(
         modifier
             .clipToBounds()
@@ -42,13 +44,13 @@ fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
                 val left = (size.width - width) / 2
                 val corner = 32.dp.toPx()
                 val visible = size.height - top
-                val holeRadius = 9.dp.toPx()
-                val hole = Offset(width / 2, 24.dp.toPx())
+                val scale = width / phone.width
+                val hole = phone.hole?.let { Box(it.left * scale, it.top * scale, it.right * scale, it.bottom * scale) }
                 val screen = Screen(
                     width = width,
-                    height = width * SCREEN_RATIO,
-                    density = density * ZOOM,
-                    hole = Box(hole.x - holeRadius, hole.y - holeRadius, hole.x + holeRadius, hole.y + holeRadius),
+                    height = phone.height * scale,
+                    density = density * if (look.style == LedStyle.CUTOUT_RING) scale else ZOOM,
+                    hole = hole,
                     cornerRadius = corner,
                 )
                 val painter = LightPainter(look.keptVisible(screen, visible), screen)
@@ -69,7 +71,7 @@ fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
                     drawPath(body, Color.Black)
                     clipPath(body) {
                         translate(left, top) {
-                            drawCircle(CameraColor, holeRadius, hole)
+                            if (hole != null) drawCamera(hole)
                             drawIntoCanvas {
                                 painter.draw(it.nativeCanvas, light.color, light.level, Point(0f, 0f))
                             }
@@ -90,7 +92,5 @@ private fun Appearance.keptVisible(screen: Screen, visible: Float): Appearance =
     }
 
 private const val ZOOM = 1.4f
-private const val SCREEN_RATIO = 2.1f
 private const val GLOW = 0.35f
-private val CameraColor = Color(0xFF17171C)
 private val FrameColor = Color(0xFF3A3A40)

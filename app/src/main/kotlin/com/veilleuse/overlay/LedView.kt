@@ -29,7 +29,6 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
     private var shift = Point(0f, 0f)
 
     private var appearance = Appearance()
-    private var screenInsets: WindowInsets? = null
 
     /** Depends on the appearance and the screen, so it is created again when either changes. */
     private var painter: LightPainter? = null
@@ -87,8 +86,8 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
         painter = null
     }
 
+    // They change together with the camera hole, for example when the screen rotates.
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        screenInsets = insets
         painter = null
         invalidate()
         return super.onApplyWindowInsets(insets)
@@ -123,7 +122,7 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
 
     private fun painter() = painter ?: LightPainter(
         appearance,
-        screenShape(width.toFloat(), height.toFloat(), resources.displayMetrics.density, screenInsets),
+        screenShape(this, width.toFloat(), height.toFloat()),
     ).also { painter = it }
 
     // Single taps are swallowed on purpose, so that a pocket can't wake the phone.
