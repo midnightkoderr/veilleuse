@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.veilleuse.R
 import com.veilleuse.service.PhoneMaker
 import com.veilleuse.service.SetupScreens
+import com.veilleuse.service.hasTurnScreenOnSetting
 import com.veilleuse.service.phoneMaker
 
 @Composable
@@ -39,6 +40,11 @@ fun SetupScreen(onBack: () -> Unit) {
             }
         }
         Section(R.string.setup_reliable) {
+            if (hasTurnScreenOnSetting) {
+                Step(R.string.step_wake, R.string.step_wake_text, status.turnScreenOn) {
+                    check(SetupScreens.turnScreenOn(context))
+                }
+            }
             Step(R.string.step_battery, R.string.step_battery_text, status.battery) {
                 check(SetupScreens.batteryExemption(context))
             }

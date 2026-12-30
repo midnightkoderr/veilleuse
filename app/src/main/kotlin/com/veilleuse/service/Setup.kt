@@ -2,6 +2,7 @@ package com.veilleuse.service
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.annotation.SuppressLint
+import android.app.AppOpsManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -9,11 +10,17 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 
-data class SetupStatus(val notifications: Boolean, val overlay: Boolean, val battery: Boolean) {
-    /** Without these two there is no light at all. The battery exemption only makes it reliable. */
+data class SetupStatus(
+    val notifications: Boolean,
+    val overlay: Boolean,
+    val battery: Boolean,
+    val turnScreenOn: Boolean,
+) {
+    /** Without these two there is no light at all. The others only make it reliable. */
     val canLight: Boolean get() = notifications && overlay
 }
 
@@ -23,7 +30,20 @@ fun setupStatus(context: Context) = SetupStatus(
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
         .any { it.resolveInfo.serviceInfo.packageName == context.packageName },
     battery = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName),
+    turnScreenOn = canTurnScreenOn(context),
 )
+
+/** Users can only allow this since Android 14; before that, every app may turn the screen on. */
+val hasTurnScreenOnSetting: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+
+// checkSelfPermission() doesn't see what the user chose for this kind of permission.
+private fun canTurnScreenOn(context: Context): Boolean = !hasTurnScreenOnSetting ||
+    context.getSystemService(AppOpsManager::class.java)
+        .unsafeCheckOpNoThrow(OP_TURN_SCREEN_ON, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+
+/** The constants for these two are not part of the public API. */
+private const val OP_TURN_SCREEN_ON = "android:turn_screen_on"
+private const val ACTION_TURN_SCREEN_ON_SETTINGS = "android.settings.TURN_SCREEN_ON_SETTINGS"
 
 /** Phone makers that stop background apps unless the user allows them to start by themselves. */
 enum class PhoneMaker { XIAOMI, OPPO, VIVO, SAMSUNG, HUAWEI, OTHER }
@@ -56,6 +76,12 @@ object SetupScreens {
     fun batteryExemption(context: Context) = context.openFirst(
         Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri(context)),
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+    )
+
+    fun turnScreenOn(context: Context) = context.openFirst(
+        Intent(ACTION_TURN_SCREEN_ON_SETTINGS, packageUri(context)),
+        Intent(ACTION_TURN_SCREEN_ON_SETTINGS),
+        appInfoIntent(context),
     )
 
     fun appInfo(context: Context) = context.openFirst(appInfoIntent(context))

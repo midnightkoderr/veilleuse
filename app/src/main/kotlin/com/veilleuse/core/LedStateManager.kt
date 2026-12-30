@@ -48,9 +48,9 @@ class LedStateManager {
         old.copy(signals = old.signals.filterNot { it.key == key })
     }
 
-    /** Replaces everything that came from notifications and leaves the battery light alone. */
+    /** Replaces everything that came from notifications and leaves the battery and test lights alone. */
     fun replaceNotifications(signals: List<LedSignal>) = _state.update { old ->
-        old.copy(signals = sorted(old.signals.filter { it.source == SignalSource.BATTERY } + signals))
+        old.copy(signals = sorted(old.signals.filter { it.source in OWN_SOURCES } + signals))
     }
 
     /** Battery updates arrive often, so only a different [LedSignal.key] counts as a new event. */
@@ -64,4 +64,9 @@ class LedStateManager {
 
     private fun sorted(signals: List<LedSignal>) =
         signals.sortedWith(compareBy<LedSignal> { it.source }.thenByDescending { it.postTime })
+
+    private companion object {
+        /** Lights that don't come from a notification. */
+        val OWN_SOURCES = setOf(SignalSource.TEST, SignalSource.BATTERY)
+    }
 }

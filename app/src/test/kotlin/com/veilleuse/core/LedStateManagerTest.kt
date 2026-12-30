@@ -61,6 +61,15 @@ class LedStateManagerTest {
     }
 
     @Test
+    fun `a test light comes first and survives reloading notifications`() {
+        manager.put(signal("vip", source = SignalSource.KEYWORD_RULE), alert = true)
+        manager.put(signal("test", source = SignalSource.TEST), alert = true)
+        assertEquals(listOf("test", "vip"), keys())
+        manager.replaceNotifications(listOf(signal("a")))
+        assertEquals(listOf("test", "a"), keys())
+    }
+
+    @Test
     fun `only a different battery light alerts`() {
         manager.setBattery(signal("battery:charging", source = SignalSource.BATTERY))
         val alertId = state.alertId

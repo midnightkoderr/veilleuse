@@ -77,8 +77,8 @@ class LedOverlayController(
     private val cpuLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Veilleuse:start")
         .apply { setReferenceCounted(false) }
 
-    // FLAG_KEEP_SCREEN_ON keeps a lit screen on but can't wake a dark one. Only this kind of lock
-    // can, despite its deprecation. Android 14+ also requires the TURN_SCREEN_ON permission.
+    // The second way to wake the screen, next to FLAG_TURN_SCREEN_ON. Since Android 14 it only works
+    // if the user has allowed "Turn screen on"; declaring the permission is not enough.
     @Suppress("DEPRECATION")
     private val screenLock = power.newWakeLock(
         PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
@@ -89,7 +89,10 @@ class LedOverlayController(
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> dispatch(Event.SCREEN_OFF)
-                Intent.ACTION_SCREEN_ON -> dispatch(Event.SCREEN_ON)
+                Intent.ACTION_SCREEN_ON -> {
+                    setTurnScreenOn(false)
+                    dispatch(Event.SCREEN_ON)
+                }
                 Intent.ACTION_USER_PRESENT -> dispatch(Event.UNLOCKED)
                 Intent.ACTION_BATTERY_CHANGED -> onBatteryChanged(intent)
             }
@@ -111,7 +114,12 @@ class LedOverlayController(
     }
     private val timedOut = Runnable { dispatch(Event.TIMED_OUT) }
     private val wake = Runnable { wakeScreen() }
-    private val checkAwake = Runnable { if (!power.isInteractive) dispatch(Event.WAKE_FAILED) }
+    private val checkAwake = Runnable {
+        if (!power.isInteractive) {
+            Log.w(TAG, "The system did not let the light turn the screen on")
+            dispatch(Event.WAKE_FAILED)
+        }
+    }
     private val lateRemoval = Runnable { removeWindow() }
 
     /** Notices the start of bedtime while lit. The light doesn't come back by itself afterwards. */
@@ -245,13 +253,31 @@ class LedOverlayController(
     }
 
     private fun wakeScreen() {
-        if (session.phase == Phase.LIT && !power.isInteractive) screenLock.acquire(SCREEN_LOCK_MS)
+        if (session.phase != Phase.LIT || power.isInteractive) return
+        setTurnScreenOn(true)
+        screenLock.acquire(SCREEN_LOCK_MS)
+    }
+
+    /**
+     * With this flag the window manager itself wakes the screen, for which it needs no permission.
+     * It does so on every layout while the screen is off, so the flag must be gone before the screen
+     * is switched off again.
+     */
+    @Suppress("DEPRECATION") // Deprecated for activities; other windows have no replacement.
+    private fun setTurnScreenOn(on: Boolean) {
+        val current = view ?: return
+        val params = current.layoutParams as WindowManager.LayoutParams
+        val flag = WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        if (!on && params.flags and flag == 0) return
+        params.flags = if (on) params.flags or flag else params.flags and flag.inv()
+        windows.updateViewLayout(current, params)
     }
 
     private fun hide(lock: Boolean) {
         listOf(wake, checkAwake, recheck).forEach(main::removeCallbacks)
         if (session.phase == Phase.COVERED) guard.waitForUncover() else guard.stop()
         if (screenLock.isHeld) screenLock.release()
+        setTurnScreenOn(false)
         // Without the lock action, the lock screen would stay visible until the normal timeout.
         if (lock && service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)) {
             // Remove the window once the panel is off, so that the lock screen doesn't flash.

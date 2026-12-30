@@ -15,7 +15,7 @@ data class Blink(
 }
 
 /** Declared from the most to the least important; the queue is sorted in this order. */
-enum class SignalSource { KEYWORD_RULE, NOTIFICATION, BATTERY }
+enum class SignalSource { TEST, KEYWORD_RULE, NOTIFICATION, BATTERY }
 
 /**
  * One reason to blink. It deliberately has no field for a title or text, so notification content
