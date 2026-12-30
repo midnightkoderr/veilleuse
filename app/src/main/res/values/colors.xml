@@ -1,0 +1,7 @@
+<resources>
+    <!-- Launcher icon backgrounds -->
+    <color name="icon_eclipse">#05040C</color>
+    <color name="icon_candle">#0F0603</color>
+    <color name="icon_phone">#040807</color>
+    <color name="icon_diode">#0B090A</color>
+</resources>

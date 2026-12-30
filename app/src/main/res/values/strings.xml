@@ -1,0 +1,273 @@
+<resources>
+    <string name="app_name">Veilleuse</string>
+    <string name="accessibility_description">Shows the notification light on a black screen above the lock screen, and switches the screen off again afterwards. It can\'t read your screen and receives no information about what you do.</string>
+
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
+    <string name="reset">Reset</string>
+    <string name="percent">%1$d%%</string>
+    <string name="degrees">%1$d°</string>
+    <string name="milliseconds">%1$d ms</string>
+    <string name="dp">%1$.1f dp</string>
+
+    <!-- Home -->
+    <string name="setup_missing">Finish the setup</string>
+    <string name="setup_missing_text">The light can\'t show yet. Tap to see what is missing.</string>
+    <string name="light_off">Switched off</string>
+    <string name="no_lights">No notifications to show. The preview uses your default light.</string>
+    <plurals name="waiting_lights">
+        <item quantity="one">%d light will blink when the screen is off</item>
+        <item quantity="other">%d lights will take turns when the screen is off</item>
+    </plurals>
+    <plurals name="waiting_lights_together">
+        <item quantity="one">%d light will blink when the screen is off</item>
+        <item quantity="other">%d lights will show together when the screen is off</item>
+    </plurals>
+    <string name="style">Style</string>
+    <string name="style_diode">Diode</string>
+    <string name="style_ring">Camera ring</string>
+    <string name="style_edge">Edge</string>
+
+    <!-- Floating panel -->
+    <string name="tab_home">Light</string>
+    <string name="settings">Settings</string>
+    <string name="notifications">Notifications</string>
+    <string name="app">App</string>
+
+    <string name="test">Test the light</string>
+    <string name="stop_test">Stop the test</string>
+    <string name="test_started">The light is on for a minute, where it will really be. Lock the phone to see it on the dark screen too.</string>
+
+    <!-- Look -->
+    <string name="look">Look and blinking</string>
+    <string name="size">Size</string>
+    <string name="ring_auto">Automatic</string>
+    <string name="ring_circle">Circle</string>
+    <string name="ring_pill">Pill</string>
+    <string name="ring_notch">Notch</string>
+    <string name="ring_size">Extra size</string>
+    <string name="ring_width">Extra width</string>
+    <string name="ring_height">Extra height</string>
+    <string name="ring_gap">Distance from the camera</string>
+    <string name="ring_stroke">Thickness</string>
+    <string name="ring_x">Move sideways</string>
+    <string name="ring_y">Move up or down</string>
+    <string name="edge_top">Glow at the top</string>
+    <string name="edge_left">Left corner</string>
+    <string name="edge_right">Right corner</string>
+    <string name="edge_full">Around the screen</string>
+    <string name="position">Position</string>
+    <string name="position_text">Drag the light to its place on the screen</string>
+    <string name="position_hint">Drag anywhere to move the light. The arrows move it by one pixel.</string>
+    <string name="nudge_up">Move up by one pixel</string>
+    <string name="nudge_down">Move down by one pixel</string>
+    <string name="nudge_left">Move left by one pixel</string>
+    <string name="nudge_right">Move right by one pixel</string>
+    <string name="wander">Change place at random</string>
+    <string name="wander_text">Against burn-in: on the dark screen, the diode moves to a new place every minute. While you use the phone, tests show it at the position you chose.</string>
+    <string name="blink">Blinking</string>
+    <string name="blink_on">Light</string>
+    <string name="blink_off">Pause</string>
+    <string name="pattern_pulse">Pulse</string>
+    <string name="pattern_breathing">Breathing</string>
+    <string name="pattern_heartbeat">Heartbeat</string>
+    <string name="pattern_custom">Flash</string>
+    <string name="pattern_steady">Steady</string>
+    <string name="pattern_spinner">Spinner</string>
+    <string name="pattern_orbit">Twin orbit</string>
+    <string name="pattern_sparkle">Sparkle</string>
+    <string name="pattern_rainbow">Rainbow</string>
+    <string name="steady_text">Without a pause, the light never gets dark. That uses more battery and can burn into the screen over time.</string>
+    <string name="moving_text">Goes around once per blink, so a shorter light is faster. Without a pause it never stops, which uses more battery. Only the camera ring and the light around the screen can move; the others just light up.</string>
+    <string name="more_colors">More colors</string>
+    <string name="more_colors_text">They follow the app\'s own color, for example green chased by red and blue. The camera ring and the light around the screen show all of them at once; the others change color with every blink. If several apps share the light, each one only shows its own color.</string>
+    <string name="add_color">Add a color</string>
+    <string name="remove_color">Remove this color</string>
+    <string name="color_number">Color %1$d, %2$s</string>
+    <string name="default_color">Default color</string>
+    <string name="default_color_text">Used for apps whose icon has no clear color.</string>
+    <string name="hue">Hue</string>
+    <string name="brightness">Brightness</string>
+    <string name="panel_brightness">Screen brightness</string>
+    <string name="brightness_text">Applies while the light is showing. A lower value saves battery. The preview above doesn\'t show it.</string>
+
+    <!-- Apps and rules -->
+    <string name="apps">Apps</string>
+    <string name="apps_text">Choose which apps may blink, and how</string>
+    <string name="search_apps">Search apps</string>
+    <string name="only_changed">Changed</string>
+    <string name="show_system">System components</string>
+    <string name="no_apps">No apps found.</string>
+    <string name="has_own_look">Has its own light</string>
+    <string name="own_color">Own color</string>
+    <string name="own_blink">Own blinking</string>
+    <string name="rules">Contacts and keywords</string>
+    <string name="rules_text">A special light for certain people or words</string>
+    <string name="rules_explained">If a notification contains the text, the rule decides its color and blinking. The first matching rule wins. Notifications are only compared in memory and never saved. Android 15 and later hides messages with one-time codes, so rules can\'t match those.</string>
+    <string name="add_rule">Add a rule</string>
+    <string name="edit_rule">Edit rule</string>
+    <string name="delete_rule">Delete rule</string>
+    <string name="move_up">Move up</string>
+    <string name="rule_text">Contact name or keyword</string>
+    <string name="target_title">Title only</string>
+    <string name="target_title_or_text">Title or text</string>
+
+    <!-- Conditions -->
+    <string name="conditions">When to blink</string>
+    <string name="conditions_text">Time limit, bedtime, pocket and battery</string>
+    <string name="several_apps">Several apps</string>
+    <string name="queue_split">All at once</string>
+    <string name="queue_split_text">Each light gets its own part of the camera ring or of the line around the screen. The other lights can\'t be split, so there they take turns.</string>
+    <string name="queue_cycle">Take turns</string>
+    <string name="queue_priority">Most important only</string>
+    <string name="timeout">Stop after</string>
+    <string name="timeout_text">The time starts again with each new notification. The screen stays on, although black, while the light blinks, so a longer time uses more battery.</string>
+    <string name="no_limit">No limit</string>
+    <string name="minutes">%1$d min</string>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="stay_dark">Stay dark</string>
+    <string name="ignore_silent">For silent notifications</string>
+    <string name="respect_dnd">During Do Not Disturb</string>
+    <string name="pocket_detection">In a pocket or face down</string>
+    <string name="pocket_detection_text">Uses the proximity and motion sensors</string>
+    <string name="bedtime">At bedtime</string>
+    <string name="bedtime_start">Bedtime starts</string>
+    <string name="bedtime_end">Bedtime ends</string>
+    <string name="min_battery">Below this battery level</string>
+    <string name="battery_light">Battery light</string>
+    <string name="charging_light">While charging</string>
+    <string name="charging_light_text">Amber while charging, green when full</string>
+    <string name="low_battery_light">When the battery is low</string>
+    <string name="low_battery_light_text">Slow red light</string>
+    <string name="low_battery">Low means below</string>
+    <string name="low_battery_conflict">The light already stays dark at this level. Lower the limit under “Stay dark” to see the red light.</string>
+
+    <!-- Extras -->
+    <string name="extras">Extras</string>
+    <string name="extras_text">Charging, downloads and more ways to see the light</string>
+    <string name="gauges">Rings that fill up</string>
+    <string name="gauges_text">They show around the camera, or around the screen if you chose that light. A waiting notification always comes first.</string>
+    <string name="charging_ring">Battery level while charging</string>
+    <string name="charging_ring_text">Red, amber and then green. Replaces the blinking battery light.</string>
+    <string name="transfer_ring">Downloads and uploads</string>
+    <string name="transfer_ring_text">With an arrow if the direction is known</string>
+    <string name="gauge_percent">Show the percentage</string>
+    <string name="dark_screen">On the dark screen</string>
+    <string name="dark_icons">App icons</string>
+    <string name="dark_icons_text">Below the camera, for each app with a waiting notification</string>
+    <string name="read_messages">Tap an icon to read</string>
+    <string name="read_messages_text">Shows the message for a few seconds, with buttons to reply and to mark it as read</string>
+    <string name="read_messages_privacy">This also works while the phone is locked, so anyone who holds it can read your messages. Replying asks you to unlock the phone first. Messages are never saved.</string>
+    <string name="reply">Reply</string>
+    <string name="mark_as_read">Mark as read</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="send">Send</string>
+    <string name="reply_sent">Reply sent</string>
+    <string name="reply_gone">This message can\'t be answered any more.</string>
+    <string name="droplet">Droplet</string>
+    <string name="droplet_text">A drop of light falls from the camera or the diode when a notification arrives</string>
+    <string name="single_tap">Wake with one tap</string>
+    <string name="single_tap_text">Otherwise a double tap wakes the phone, which is safer in a pocket</string>
+    <string name="more_light">More light</string>
+    <string name="while_using">While using the phone</string>
+    <string name="while_using_text">The light also shows above your apps</string>
+    <string name="light_on_move">When the phone is moved</string>
+    <string name="light_on_move_text">After the time limit, waiting notifications light up again for half a minute, at most every five minutes</string>
+
+    <string name="forget_on_unlock">Forget after unlocking</string>
+    <string name="forget_on_unlock_text">Only notifications that arrive after you last unlocked the phone light up</string>
+
+    <!-- Event log -->
+    <string name="log">Event log</string>
+    <string name="log_text">Shows why the light did or didn\'t come on. It contains no messages and is forgotten when the app closes.</string>
+    <string name="log_empty">Nothing has happened yet.</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_connected">Notification access connected</string>
+    <string name="log_disconnected">Notification access lost</string>
+    <string name="log_lit">Light on</string>
+    <string name="log_time_limit">Light off: time limit reached</string>
+    <string name="log_covered">Dark: in a pocket or face down</string>
+    <string name="log_moved">The phone was moved</string>
+    <string name="log_wake_failed">The phone didn\'t let the light turn the screen on</string>
+    <string name="log_ended">Light off</string>
+    <string name="log_disabled">No light: switched off</string>
+    <string name="log_in_call">No light: during a call</string>
+    <string name="log_bedtime">No light: bedtime</string>
+    <string name="log_low_battery">No light: battery too low</string>
+    <string name="log_app_off">Skipped: this app may not blink</string>
+    <string name="log_silent">Skipped: silent notification</string>
+    <string name="log_dnd">Skipped: Do Not Disturb</string>
+
+    <!-- Setup -->
+    <string name="setup">Setup</string>
+    <string name="setup_text">Permissions and background limits</string>
+    <string name="setup_required">Required</string>
+    <string name="setup_reliable">For a reliable light</string>
+    <string name="step_done">Done</string>
+    <string name="step_open">Open</string>
+    <string name="step_notifications">Notification access</string>
+    <string name="step_notifications_text">Tells Veilleuse when a notification arrives. Nothing is saved.</string>
+    <string name="step_overlay">Accessibility service</string>
+    <string name="step_overlay_text">Shows the light above the lock screen. Open Veilleuse in the list, often under “Downloaded apps”, and switch it on. It can\'t read your screen.</string>
+    <string name="restricted">If a switch is greyed out</string>
+    <string name="restricted_text">Android blocks both permissions for apps that weren\'t installed from a store. Try to switch one on first. Then open the app info, tap the menu at the top right and choose “Allow restricted settings”. The menu item appears only after a blocked attempt.</string>
+    <string name="open_app_info">Open app info</string>
+    <string name="step_wake">Turn screen on</string>
+    <string name="step_wake_text">Lets the light wake the dark screen. Without it, some phones never show the light.</string>
+    <string name="step_battery">No battery optimization</string>
+    <string name="step_battery_text">Keeps Android from stopping the app in the background.</string>
+    <string name="step_background">Background start</string>
+    <string name="step_background_note">Android can\'t tell whether this is set, so there is no check mark. The names differ between system versions.</string>
+    <string name="maker_xiaomi">Switch on Autostart for Veilleuse. In the app info, also set the battery saver to “No restrictions”.</string>
+    <string name="maker_oppo">Allow auto-launch and background activity. On newer versions both are in the app info, under battery usage.</string>
+    <string name="maker_vivo">Allow Veilleuse to start by itself, and allow high background power use.</string>
+    <string name="maker_samsung">Under the background usage limits, add Veilleuse to the apps that never sleep.</string>
+    <string name="maker_huawei">Manage the app launch of Veilleuse manually, and allow all three switches.</string>
+    <string name="no_such_screen">This phone has no such screen.</string>
+
+    <!-- Theme and icon of the app -->
+    <string name="design">Theme and app icon</string>
+    <string name="design_text">Black, dark or light, and the icon in the launcher</string>
+    <string name="theme">Theme</string>
+    <string name="theme_black">OLED black</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_text">Only changes the app. The notification light always shows on pure black. “Follow system” switches between light and OLED black.</string>
+    <string name="app_icon">App icon</string>
+    <string name="app_icon_text">The launcher may need a few seconds. If Veilleuse disappears from the home screen, add it again from the app list.</string>
+    <string name="icon_glow">Glow</string>
+    <string name="icon_eclipse">Eclipse</string>
+    <string name="icon_candle">Candle</string>
+    <string name="icon_phone">Phone</string>
+    <string name="icon_diode">Diode</string>
+
+    <!-- Backup -->
+    <string name="backup">Backup</string>
+    <string name="backup_text">Save and restore all settings and rules</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="backup_folder_none">Not chosen yet</string>
+    <string name="backup_folder_lost">The backup folder can\'t be used any more. Please choose it again.</string>
+    <string name="back_up_now">Back up now</string>
+    <string name="back_up_now_text">Creates a new file and keeps the older ones</string>
+    <string name="backed_up">Saved as %1$s</string>
+    <string name="backup_failed">That didn\'t work. Please try again or choose another folder.</string>
+    <string name="restore">Restore</string>
+    <string name="restore_text">Choose a backup from the folder</string>
+    <string name="no_backups">There are no backups in this folder.</string>
+    <string name="import_file">Import a file</string>
+    <string name="import_file_text">Open a backup from anywhere</string>
+    <string name="not_a_backup">This file is broken or isn\'t a Veilleuse backup. Nothing was changed.</string>
+    <string name="newer_backup">This backup comes from a newer version of Veilleuse. Nothing was changed.</string>
+    <string name="replace_title">Replace all settings?</string>
+    <string name="replace_text">All current settings and rules will be replaced. App rules in the backup: %1$d. Contact and keyword rules: %2$d.</string>
+    <string name="replace">Replace</string>
+    <string name="restored">Settings restored</string>
+    <string name="backup_privacy">Privacy</string>
+    <string name="backup_privacy_text">Backups contain the names and keywords from your rules as readable text. If the folder is synced, for example with a cloud service, they are uploaded with it. The chosen folder itself isn\'t part of the backup.</string>
+</resources>

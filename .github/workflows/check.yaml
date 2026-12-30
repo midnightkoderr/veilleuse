@@ -1,0 +1,67 @@
+name: Check
+
+# Runs on every pull request into main, so that errors show up before the release build.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '**.md'
+  # By hand on main: fills the caches that pull requests start from
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Skipped draft runs get their own group, so that they can't cancel a real run
+  group: check-${{ github.ref }}-${{ github.event.pull_request.draft }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      # Caches dependencies and verifies the Gradle wrapper
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Install the Android platform
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+
+      # Signed with the public test key in this repository, never with the release key, so this
+      # APK can't be installed over a released version (uninstall that first)
+      - name: Test and build test APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/.github/test-key.p12
+          STORE_PASSWORD: melodie-test
+          KEY_PASSWORD: melodie-test
+          KEY_ALIAS: test
+        run: ./gradlew testDebugUnitTest assembleRelease --console=plain
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: veilleuse-test-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 7
