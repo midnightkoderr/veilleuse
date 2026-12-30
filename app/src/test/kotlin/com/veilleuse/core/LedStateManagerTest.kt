@@ -31,6 +31,16 @@ class LedStateManagerTest {
     }
 
     @Test
+    fun `ending the test leaves the other lights alone`() {
+        manager.put(signal("a"), alert = true)
+        manager.put(testSignal(LedSettings()), alert = true)
+        assertEquals(true, state.testing)
+        manager.removeTest()
+        assertEquals(false, state.testing)
+        assertEquals(listOf("a"), keys())
+    }
+
+    @Test
     fun `an app with several equal notifications blinks once per round`() {
         manager.put(signal("a", app = "chat", time = 1), alert = true)
         manager.put(signal("b", app = "chat", time = 2), alert = true)

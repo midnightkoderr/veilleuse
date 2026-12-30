@@ -25,15 +25,19 @@
     <string name="style_diode">Diode</string>
     <string name="style_ring">Camera ring</string>
     <string name="style_edge">Edge</string>
-    <string name="more_settings">More settings</string>
 
-    <string name="test">Test</string>
-    <string name="test_started">Now switch the screen off. The test light appears after a second and ends after a minute at the latest.</string>
-    <string name="test_disabled">Switch Veilleuse on first.</string>
+    <!-- Floating panel -->
+    <string name="tab_home">Light</string>
+    <string name="settings">Settings</string>
+    <string name="notifications">Notifications</string>
+    <string name="app">App</string>
+
+    <string name="test">Test the light</string>
+    <string name="stop_test">Stop the test</string>
+    <string name="test_started">The light is on for a minute, where it will really be. Lock the phone to see it on the dark screen too.</string>
 
     <!-- Look -->
     <string name="look">Look and blinking</string>
-    <string name="look_text">Size, position, pattern, color and brightness</string>
     <string name="size">Size</string>
     <string name="ring_gap">Distance from the camera</string>
     <string name="ring_stroke">Thickness</string>

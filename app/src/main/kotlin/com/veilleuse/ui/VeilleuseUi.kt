@@ -10,11 +10,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.veilleuse.R
 import com.veilleuse.VeilleuseApp
 import com.veilleuse.core.AppTheme
+import com.veilleuse.core.LedSettings
 
-enum class Place { HOME, SETUP, LOOK, POSITION, APPS, RULES, CONDITIONS, DESIGN, BACKUP }
+enum class Place { HOME, LOOK, SETTINGS, SETUP, POSITION, APPS, RULES, CONDITIONS, DESIGN, BACKUP }
 
 private val StackSaver = listSaver<SnapshotStateList<Place>, String>(
     save = { stack -> stack.map { it.name } },
@@ -40,17 +43,56 @@ fun VeilleuseUi(app: VeilleuseApp) {
         }
     }
 
+    /** The other tabs lie on top of the first one, so that "back" returns there before it closes the app. */
+    fun select(tab: Tab) {
+        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+        if (tab.place != Place.HOME) stack.add(tab.place)
+    }
+
+    val context = LocalContext.current
+    val setup = rememberSetupStatus()
+    val state by app.ledState.state.collectAsStateWithLifecycle()
+
+    fun toggleTest() = when {
+        state.testing -> app.stopTest()
+        // The accessibility service draws the light. A test needs no notifications.
+        !setup.overlay -> open(Place.SETUP)
+        else -> {
+            app.startTest()
+            context.toast(context.getString(R.string.test_started))
+        }
+    }
+
+    /** Every change of the look shows the real light right away, as if the test had been started. */
+    fun editLook(change: (LedSettings) -> LedSettings) {
+        app.settings.edit(change)
+        if (setup.overlay) app.startTest()
+    }
+
+    val bar = @Composable { FloatingBar(place, state.testing, ::select, ::toggleTest) }
+
     BackHandler(enabled = stack.size > 1, onBack = ::back)
     Surface {
         val settings = loaded ?: return@Surface
         states.SaveableStateProvider(place) {
             when (place) {
-                Place.HOME -> HomeScreen(app, settings, ::open)
+                Place.HOME -> HomeScreen(app, settings, ::open, bar)
                 Place.SETUP -> SetupScreen(::back)
-                Place.LOOK -> LookScreen(settings, app.settings::edit, { open(Place.POSITION) }, ::back)
+                Place.SETTINGS -> SettingsScreen(::open, bar)
+                Place.LOOK -> LookScreen(
+                    settings,
+                    ::editLook,
+                    onDraft = { app.draftLook.value = it },
+                    onPosition = {
+                        // That screen shows the light itself.
+                        app.stopTest()
+                        open(Place.POSITION)
+                    },
+                    bar,
+                )
                 // Its background is the black screen of the light, whatever the theme is.
                 Place.POSITION -> VeilleuseTheme(AppTheme.BLACK) {
-                    Surface { PositionScreen(settings, app.settings::edit, ::back) }
+                    Surface { PositionScreen(settings, ::editLook, ::back) }
                 }
                 Place.APPS -> AppsScreen(app, settings, ::back)
                 Place.RULES -> RulesScreen(settings, app.settings::edit, ::back)

@@ -29,3 +29,13 @@ data class LedSignal(
     val source: SignalSource,
     val postTime: Long,
 )
+
+/** The default light, for trying it out. */
+fun testSignal(settings: LedSettings) = LedSignal(
+    key = "test",
+    packageName = "",
+    color = settings.defaultColor,
+    blink = settings.blink,
+    source = SignalSource.TEST,
+    postTime = 0,
+)

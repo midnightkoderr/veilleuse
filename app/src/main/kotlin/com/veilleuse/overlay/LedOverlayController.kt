@@ -18,6 +18,7 @@ import android.util.Log
 import android.view.Display
 import android.view.WindowManager
 import com.veilleuse.core.Action
+import com.veilleuse.core.Appearance
 import com.veilleuse.core.BatteryStatus
 import com.veilleuse.core.Conditions
 import com.veilleuse.core.Event
@@ -28,6 +29,7 @@ import com.veilleuse.core.LightSession
 import com.veilleuse.core.Phase
 import com.veilleuse.core.batterySignal
 import com.veilleuse.core.blockReason
+import com.veilleuse.core.testSignal
 import com.veilleuse.service.SensorPocketGuard
 import java.util.Calendar
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +54,7 @@ class LedOverlayController(
     private val service: AccessibilityService,
     private val ledState: LedStateManager,
     private val settingsFlow: StateFlow<LedSettings?>,
+    private val draftLook: StateFlow<Appearance?>,
 ) {
     private val power = service.getSystemService(PowerManager::class.java)
     private val windows = service.getSystemService(WindowManager::class.java)
@@ -71,6 +74,9 @@ class LedOverlayController(
     )
 
     private var view: LedView? = null
+
+    /** The light above a screen in use, while the user tries it out. */
+    private var liveView: LedView? = null
     private var battery = BatteryStatus()
 
     /** Keeps the CPU running between "screen off" and the first frame. Always has a timeout. */
@@ -88,12 +94,18 @@ class LedOverlayController(
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> dispatch(Event.SCREEN_OFF)
+                Intent.ACTION_SCREEN_OFF -> {
+                    removeLive()
+                    dispatch(Event.SCREEN_OFF)
+                }
                 Intent.ACTION_SCREEN_ON -> {
                     setTurnScreenOn(false)
                     dispatch(Event.SCREEN_ON)
                 }
-                Intent.ACTION_USER_PRESENT -> dispatch(Event.UNLOCKED)
+                Intent.ACTION_USER_PRESENT -> {
+                    dispatch(Event.UNLOCKED)
+                    updateLive()
+                }
                 Intent.ACTION_BATTERY_CHANGED -> onBatteryChanged(intent)
             }
         }
@@ -153,6 +165,9 @@ class LedOverlayController(
                 view?.setQueue(queue(settings))
             }
         }
+        scope.launch {
+            combine(ledState.state, settingsFlow, draftLook) { _, _, _ -> }.collect { updateLive() }
+        }
     }
 
     fun stop() {
@@ -162,6 +177,7 @@ class LedOverlayController(
         audio.removeOnModeChangedListener(callListener)
         service.unregisterReceiver(receiver)
         removeWindow()
+        removeLive()
         if (screenLock.isHeld) screenLock.release()
         if (cpuLock.isHeld) cpuLock.release()
     }
@@ -226,6 +242,7 @@ class LedOverlayController(
         val settings = settingsFlow.value ?: return
         main.removeCallbacks(lateRemoval)
         removeWindow()
+        removeLive()
         if (settings.pocketDetection) guard.start()
 
         val newView = LedView(service) { dispatch(Event.DOUBLE_TAP) }
@@ -292,23 +309,61 @@ class LedOverlayController(
         view = null
     }
 
-    private fun layoutParams(settings: LedSettings) = WindowManager.LayoutParams(
+    /** Shows, updates or removes the light above the screen in use. */
+    private fun updateLive() {
+        val settings = settingsFlow.value ?: return
+        val draft = draftLook.value
+        val wanted = ledState.state.value.testing || draft != null
+        if (!wanted || view != null || !power.isInteractive) {
+            removeLive()
+            return
+        }
+        val live = liveView ?: addLive() ?: return
+        live.setAppearance(draft ?: settings.appearance)
+        live.steady = draft != null
+        live.setQueue(listOf(testSignal(settings)))
+    }
+
+    private fun addLive(): LedView? {
+        val live = LedView(service, live = true) {}
+        // Touches go through to the app below, so that the settings stay usable.
+        val params = overlayParams(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT)
+        return try {
+            windows.addView(live, params)
+            liveView = live
+            live
+        } catch (e: WindowManager.BadTokenException) {
+            Log.w(TAG, "Could not add the live light", e)
+            null
+        }
+    }
+
+    private fun removeLive() {
+        liveView?.let { windows.removeViewImmediate(it) }
+        liveView = null
+    }
+
+    private fun layoutParams(settings: LedSettings) =
+        overlayParams(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON, PixelFormat.OPAQUE).apply {
+            screenBrightness = settings.brightness
+            preferredDisplayModeId = slowestModeId()
+        }
+
+    private fun overlayParams(flags: Int, format: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         // Not focusable: keys, and with them the power button, keep working as usual.
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+            flags or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-        PixelFormat.OPAQUE,
+        format,
     ).apply {
         title = "Veilleuse"
-        screenBrightness = settings.brightness
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         fitInsetsTypes = 0 // also cover the status and navigation bars
         windowAnimations = 0
-        preferredDisplayModeId = slowestModeId()
     }
 
     /** A lower refresh rate saves power. Below about 30 Hz, fading would look choppy. */

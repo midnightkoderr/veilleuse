@@ -13,6 +13,8 @@ data class LedState(
     val signals: List<LedSignal> = emptyList(),
     val alertId: Int = 0,
 ) {
+    val testing: Boolean get() = signals.any { it.source == SignalSource.TEST }
+
     /** The lights to show, in order. An app with several equal notifications appears once. */
     fun queue(mode: QueueMode, hideBattery: Boolean): List<LedSignal> {
         val visible = signals
@@ -46,6 +48,10 @@ class LedStateManager {
 
     fun remove(key: String) = _state.update { old ->
         old.copy(signals = old.signals.filterNot { it.key == key })
+    }
+
+    fun removeTest() = _state.update { old ->
+        old.copy(signals = old.signals.filterNot { it.source == SignalSource.TEST })
     }
 
     /** Replaces everything that came from notifications and leaves the battery and test lights alone. */

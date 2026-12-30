@@ -1,10 +1,9 @@
 package com.veilleuse
 
 import android.app.Application
-import com.veilleuse.core.LedSettings
-import com.veilleuse.core.LedSignal
+import com.veilleuse.core.Appearance
 import com.veilleuse.core.LedStateManager
-import com.veilleuse.core.SignalSource
+import com.veilleuse.core.testSignal
 import com.veilleuse.data.AppColors
 import com.veilleuse.data.Backups
 import com.veilleuse.data.SettingsRepository
@@ -16,10 +15,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Holds what the two system-bound services and the UI share. */
 class VeilleuseApp : Application() {
@@ -29,6 +30,10 @@ class VeilleuseApp : Application() {
     private var test: Job? = null
 
     val ledState = LedStateManager()
+
+    /** The look while a slider is moving, before it is saved. The real light shows it live. */
+    val draftLook = MutableStateFlow<Appearance?>(null)
+
     lateinit var settings: SettingsRepository
         private set
     lateinit var appColors: AppColors
@@ -52,26 +57,27 @@ class VeilleuseApp : Application() {
         }
     }
 
-    /** Adds a light that works like a real one, but goes away by itself. */
-    fun testLight(settings: LedSettings) {
+    /**
+     * Shows the light right away, above the app, and also on the dark screen if the phone gets locked.
+     * It follows changes of the settings and goes away by itself.
+     */
+    fun startTest() {
         test?.cancel()
-        val signal = LedSignal(
-            key = TEST_KEY,
-            packageName = "",
-            color = settings.defaultColor,
-            blink = settings.blink,
-            source = SignalSource.TEST,
-            postTime = 0,
-        )
-        ledState.put(signal, alert = true)
         test = scope.launch {
-            delay(TEST_MS)
-            ledState.remove(TEST_KEY)
+            withTimeoutOrNull(TEST_MS) {
+                settings.settings.filterNotNull().map(::testSignal).distinctUntilChanged()
+                    .collect { ledState.put(it, alert = true) }
+            }
+            ledState.removeTest()
         }
     }
 
+    fun stopTest() {
+        test?.cancel()
+        ledState.removeTest()
+    }
+
     private companion object {
-        const val TEST_KEY = "test"
         const val TEST_MS = 60_000L
         const val LISTENER_GRACE_MS = 10_000L
     }

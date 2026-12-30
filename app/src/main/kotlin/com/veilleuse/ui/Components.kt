@@ -63,10 +63,15 @@ fun TopBar(title: String, onBack: (() -> Unit)?) {
     )
 }
 
-/** A scrolling screen with a title. */
+/** A scrolling screen with a title. It scrolls behind the floating [bar]. */
 @Composable
-fun Page(title: Int, onBack: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
-    Scaffold(topBar = { TopBar(stringResource(title), onBack) }) { padding ->
+fun Page(
+    title: Int,
+    onBack: (() -> Unit)?,
+    bar: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Scaffold(topBar = { TopBar(stringResource(title), onBack) }, bottomBar = bar) { padding ->
         Column(
             Modifier
                 .fillMaxWidth()

@@ -15,12 +15,27 @@ import com.veilleuse.core.Point
 import com.veilleuse.core.burnInShift
 import com.veilleuse.core.levelAt
 
-/** A black screen with one blinking light that moves on to the next signal after every blink. */
+/**
+ * A black screen with one blinking light that moves on to the next signal after every blink. A [live]
+ * view has no background, so that the light can be tried out above whatever is on the screen.
+ */
 @SuppressLint("ViewConstructor")
-class LedView(context: Context, private val wakeRequested: () -> Unit) : View(context) {
+class LedView(
+    context: Context,
+    private val live: Boolean = false,
+    private val wakeRequested: () -> Unit,
+) : View(context) {
 
     /** Called once, when the black background has been drawn for the first time. */
     var onFirstDraw: (() -> Unit)? = null
+
+    /** Shows the first signal without blinking, for moving the light to its place. */
+    var steady = false
+        set(value) {
+            if (value == field) return
+            field = value
+            invalidate()
+        }
 
     private var queue: List<LedSignal> = emptyList()
     private var index = -1
@@ -50,8 +65,10 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
         if (queue.isEmpty()) return@Runnable
         index = (index + 1) % queue.size
         litSince = SystemClock.uptimeMillis()
-        // Moving only between blinks keeps the shift invisible.
-        shift = burnInShift(SystemClock.elapsedRealtime())
+        // Moving only between blinks keeps the shift invisible. The live light stays where the user puts it.
+        if (!live) {
+            shift = burnInShift(SystemClock.elapsedRealtime())
+        }
         lit = true
         invalidate()
     }
@@ -99,8 +116,12 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(Color.BLACK)
-        if (lit) drawLight(canvas)
+        if (!live) canvas.drawColor(Color.BLACK)
+        if (steady) {
+            queue.firstOrNull()?.let { painter().draw(canvas, it.color, 1f, shift) }
+        } else if (lit) {
+            drawLight(canvas)
+        }
         onFirstDraw?.let {
             onFirstDraw = null
             it()
@@ -114,7 +135,7 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
             painter().draw(canvas, signal.color, signal.blink.levelAt(elapsed), shift)
             postInvalidateOnAnimation()
         } else {
-            // This frame is black, and no other is drawn until the next blink.
+            // This frame has no light, and no other is drawn until the next blink.
             lit = false
             postDelayed(startBlink, signal.blink.offMs.toLong())
         }

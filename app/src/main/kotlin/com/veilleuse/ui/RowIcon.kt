@@ -15,7 +15,6 @@ import com.veilleuse.R
 
 /** The colored tiles in front of the settings. They look the same in every theme. */
 enum class RowIcon(val image: Int, val color: Color) {
-    LOOK(R.drawable.ic_sliders, Color(0xFF0A84FF)),
     POCKET(R.drawable.ic_pocket, Color(0xFFE08600)),
     DND(R.drawable.ic_dnd, Color(0xFF7D5CFF)),
     BEDTIME(R.drawable.ic_moon, Color(0xFF5E5CE6)),
