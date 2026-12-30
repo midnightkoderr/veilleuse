@@ -40,7 +40,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 
 - An Android device with notification access and accessibility overlay permission.
 - Minimum Android version: Android 13.
-- Target Android version: Android 17. Android 12–15 overlay and foreground service behavior is part of the design.
+- Target Android version: Android 17, with overlay and foreground service behavior designed for Android 13+.
 
 ## Building
 
