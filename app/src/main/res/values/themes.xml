@@ -1,6 +1,6 @@
 <resources>
     <style name="Theme.Veilleuse" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:colorAccent">#0277BD</item>
+        <item name="android:colorAccent">#00798A</item>
     </style>
 </resources>

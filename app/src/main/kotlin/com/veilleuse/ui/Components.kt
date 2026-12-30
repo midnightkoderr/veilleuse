@@ -2,6 +2,7 @@ package com.veilleuse.ui
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -96,6 +97,7 @@ fun Section(title: Int? = null, content: @Composable ColumnScope.() -> Unit) {
             .padding(horizontal = 12.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(content = content)
     }
@@ -129,14 +131,36 @@ fun BasicRow(
 }
 
 @Composable
-fun ActionRow(title: Int, text: String? = null, onClick: () -> Unit) =
-    BasicRow(stringResource(title), text, Modifier.clickable(onClick = onClick))
+fun ActionRow(title: Int, text: String? = null, icon: RowIcon? = null, onClick: () -> Unit) = BasicRow(
+    stringResource(title),
+    text,
+    Modifier.clickable(onClick = onClick),
+    leading = icon?.let { { IconTile(it) } },
+    // Rows with an icon open another screen.
+    trailing = icon?.let {
+        {
+            Icon(
+                painterResource(R.drawable.ic_chevron),
+                contentDescription = null,
+                Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    },
+)
 
 @Composable
-fun SwitchRow(title: Int, checked: Boolean, text: Int? = null, onChange: (Boolean) -> Unit) = BasicRow(
+fun SwitchRow(
+    title: Int,
+    checked: Boolean,
+    text: Int? = null,
+    icon: RowIcon? = null,
+    onChange: (Boolean) -> Unit,
+) = BasicRow(
     stringResource(title),
     text?.let { stringResource(it) },
     Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange),
+    leading = icon?.let { { IconTile(it) } },
     trailing = { Switch(checked = checked, onCheckedChange = null) },
 )
 

@@ -63,7 +63,7 @@ fun LookScreen(settings: LedSettings, edit: Edit, onPosition: () -> Unit, onBack
                         edit { it.copy(appearance = change(it.appearance)) }
                     }
                     if (saved.style != LedStyle.EDGE) {
-                        ActionRow(R.string.position, stringResource(R.string.position_text), onPosition)
+                        ActionRow(R.string.position, stringResource(R.string.position_text), onClick = onPosition)
                     }
                 }
                 Section(R.string.blink) {

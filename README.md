@@ -27,7 +27,8 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 - Pure black overlay on the lock screen and AOD, with double-tap to wake.
 
 **Setup**
-- A guided checklist for notification access, accessibility overlay, battery optimization exemption, and OEM-specific settings.
+- A guided checklist for notification access, accessibility overlay, turning the screen on, battery optimization exemption, and OEM-specific settings.
+- A test button that shows the light without waiting for a notification.
 
 **App theme and icon**
 - OLED black (default), dark, light, or following the system. The light itself is always shown on pure black.
@@ -48,7 +49,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 
 ## Requirements
 
-- An Android device with notification access and accessibility overlay permission.
+- An Android device with notification access and accessibility overlay permission. On Android 14 and later, also allow "Turn screen on" if the light doesn't appear.
 - Minimum Android version: Android 13.
 - Target Android version: Android 17, with overlay and foreground service behavior designed for Android 13+.
 

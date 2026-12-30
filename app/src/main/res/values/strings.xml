@@ -15,7 +15,7 @@
     <!-- Home -->
     <string name="setup_missing">Finish the setup</string>
     <string name="setup_missing_text">The light can\'t show yet. Tap to see what is missing.</string>
-    <string name="light_enabled">Notification light</string>
+    <string name="light_off">Switched off</string>
     <string name="no_lights">No notifications to show. The preview uses your default light.</string>
     <plurals name="waiting_lights">
         <item quantity="one">%d light will blink when the screen is off</item>
@@ -29,7 +29,7 @@
 
     <string name="test">Test</string>
     <string name="test_started">Now switch the screen off. The test light appears after a second and ends after a minute at the latest.</string>
-    <string name="test_disabled">Switch the notification light on first.</string>
+    <string name="test_disabled">Switch Veilleuse on first.</string>
 
     <!-- Look -->
     <string name="look">Look and blinking</string>

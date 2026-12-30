@@ -1,0 +1,96 @@
+package com.veilleuse.ui
+
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.unit.dp
+import com.veilleuse.core.Appearance
+import com.veilleuse.core.Blink
+import com.veilleuse.core.Box
+import com.veilleuse.core.LedStyle
+import com.veilleuse.core.Point
+import com.veilleuse.core.Screen
+import com.veilleuse.core.diodeCenter
+import com.veilleuse.overlay.LightPainter
+
+/**
+ * The upper part of a dark phone with the light in its place, slightly enlarged. The light also
+ * shines on the page around the phone. [lights] must not be empty; they take turns.
+ */
+@Composable
+fun PhonePreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Modifier = Modifier) {
+    val light = rememberBlinkingLight(lights)
+    Spacer(
+        modifier
+            .clipToBounds()
+            .drawWithCache {
+                val top = 28.dp.toPx()
+                val width = minOf(size.width - 64.dp.toPx(), 300.dp.toPx())
+                val left = (size.width - width) / 2
+                val corner = 32.dp.toPx()
+                val visible = size.height - top
+                val holeRadius = 9.dp.toPx()
+                val hole = Offset(width / 2, 24.dp.toPx())
+                val screen = Screen(
+                    width = width,
+                    height = width * SCREEN_RATIO,
+                    density = density * ZOOM,
+                    hole = Box(hole.x - holeRadius, hole.y - holeRadius, hole.x + holeRadius, hole.y + holeRadius),
+                    cornerRadius = corner,
+                )
+                val painter = LightPainter(look.keptVisible(screen, visible), screen)
+                val body = Path().apply {
+                    addRoundRect(
+                        RoundRect(left, top, left + width, size.height + corner, CornerRadius(corner, corner)),
+                    )
+                }
+                onDrawBehind {
+                    val glow = Color(light.color)
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(glow.copy(alpha = GLOW * light.level), glow.copy(alpha = 0f)),
+                            center = Offset(size.width / 2, top + visible / 3),
+                            radius = size.width * 0.6f,
+                        ),
+                    )
+                    drawPath(body, Color.Black)
+                    clipPath(body) {
+                        translate(left, top) {
+                            drawCircle(CameraColor, holeRadius, hole)
+                            drawIntoCanvas {
+                                painter.draw(it.nativeCanvas, light.color, light.level, Point(0f, 0f))
+                            }
+                        }
+                    }
+                    drawPath(body, FrameColor, style = Stroke(2.dp.toPx()))
+                }
+            },
+    )
+}
+
+/** Only the upper part of the phone is shown, so a diode further down moves to the middle of it. */
+private fun Appearance.keptVisible(screen: Screen, visible: Float): Appearance =
+    if (style == LedStyle.DIODE && diodeCenter(this, screen).y > visible * 0.85f) {
+        copy(y = visible / 2 / screen.height)
+    } else {
+        this
+    }
+
+private const val ZOOM = 1.4f
+private const val SCREEN_RATIO = 2.1f
+private const val GLOW = 0.35f
+private val CameraColor = Color(0xFF17171C)
+private val FrameColor = Color(0xFF3A3A40)
