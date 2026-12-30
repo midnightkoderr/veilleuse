@@ -56,6 +56,26 @@ class LightLookTest {
     }
 
     @Test
+    fun `the ring takes the chosen shape`() {
+        val look = Appearance(LedStyle.CUTOUT_RING, ringGapDp = 0f, ringStrokeDp = 0f)
+        val camera = screen.copy(hole = Box(480f, 20f, 520f, 60f))
+        val wide = screen.copy(hole = Box(400f, 20f, 600f, 60f))
+        assertEquals(Box(480f, 20f, 520f, 60f), ringBox(look.copy(ringShape = RingShape.CIRCLE), wide))
+        assertEquals(Box(456f, 20f, 544f, 60f), ringBox(look.copy(ringShape = RingShape.PILL), camera))
+        assertEquals(Box(400f, 20f, 600f, 60f), ringBox(look.copy(ringShape = RingShape.PILL), wide))
+        assertEquals(Box(480f, 0f, 520f, 60f), ringBox(look.copy(ringShape = RingShape.NOTCH), camera))
+    }
+
+    @Test
+    fun `width and height change separately, except for a circle`() {
+        val look = Appearance(ringGapDp = 0f, ringStrokeDp = 0f, ringWidthDp = 10f, ringHeightDp = 5f)
+        val camera = screen.copy(hole = Box(480f, 20f, 520f, 60f))
+        assertEquals(Box(470f, 15f, 530f, 65f), ringBox(look, camera))
+        assertEquals(Box(470f, 10f, 530f, 70f), ringBox(look.copy(ringShape = RingShape.CIRCLE), camera))
+        assertEquals(Box(470f, 0f, 530f, 70f), ringBox(look.copy(ringShape = RingShape.NOTCH), camera))
+    }
+
+    @Test
     fun `a hole reported up to the screen edge becomes the circle around the camera`() {
         assertEquals(Box(480f, 40f, 520f, 80f), roundHole(Box(480f, 0f, 520f, 80f), 1000f, 2000f))
         assertEquals(Box(40f, 480f, 80f, 520f), roundHole(Box(0f, 480f, 80f, 520f), 2000f, 1000f))

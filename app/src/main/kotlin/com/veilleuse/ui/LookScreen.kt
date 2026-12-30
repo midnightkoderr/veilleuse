@@ -33,6 +33,7 @@ import com.veilleuse.core.Appearance
 import com.veilleuse.core.EdgeShape
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.LedStyle
+import com.veilleuse.core.RingShape
 import kotlin.math.roundToInt
 
 typealias Edit = ((LedSettings) -> LedSettings) -> Unit
@@ -143,6 +144,15 @@ private fun StyleSettings(
     when (look.style) {
         LedStyle.DIODE -> DpSlider(R.string.size, look.sizeDp, Appearance.SIZE_DP) { copy(sizeDp = it) }
         LedStyle.CUTOUT_RING -> {
+            Chips(RingShape.entries, look.ringShape, { stringResource(it.title) }) { shape ->
+                onChange { it.copy(ringShape = shape) }
+            }
+            if (look.ringShape == RingShape.CIRCLE) {
+                DpSlider(R.string.ring_size, look.ringWidthDp, Appearance.RING_SIZE_DP) { copy(ringWidthDp = it) }
+            } else {
+                DpSlider(R.string.ring_width, look.ringWidthDp, Appearance.RING_SIZE_DP) { copy(ringWidthDp = it) }
+                DpSlider(R.string.ring_height, look.ringHeightDp, Appearance.RING_SIZE_DP) { copy(ringHeightDp = it) }
+            }
             DpSlider(R.string.ring_gap, look.ringGapDp, Appearance.RING_GAP_DP) { copy(ringGapDp = it) }
             DpSlider(R.string.ring_stroke, look.ringStrokeDp, Appearance.RING_STROKE_DP) { copy(ringStrokeDp = it) }
             DpSlider(R.string.ring_x, look.ringOffsetXDp, Appearance.RING_OFFSET_DP) { copy(ringOffsetXDp = it) }
@@ -156,6 +166,14 @@ private fun StyleSettings(
         }
     }
 }
+
+private val RingShape.title: Int
+    get() = when (this) {
+        RingShape.AUTO -> R.string.ring_auto
+        RingShape.CIRCLE -> R.string.ring_circle
+        RingShape.PILL -> R.string.ring_pill
+        RingShape.NOTCH -> R.string.ring_notch
+    }
 
 private val EdgeShape.title: Int
     get() = when (this) {

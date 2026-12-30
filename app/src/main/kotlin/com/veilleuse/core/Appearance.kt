@@ -4,6 +4,9 @@ enum class LedStyle { DIODE, CUTOUT_RING, EDGE }
 
 enum class EdgeShape { TOP_GLOW, LEFT_CORNER, RIGHT_CORNER }
 
+/** AUTO follows the camera hole. A NOTCH is open at the top edge of the screen. */
+enum class RingShape { AUTO, CIRCLE, PILL, NOTCH }
+
 /** How the light looks and where it sits. */
 data class Appearance(
     val style: LedStyle = LedStyle.DIODE,
@@ -21,11 +24,16 @@ data class Appearance(
     val edgeShape: EdgeShape = EdgeShape.TOP_GLOW,
     /** On the dark screen, the diode moves to a random place every minute, against burn-in. */
     val wander: Boolean = false,
+    val ringShape: RingShape = RingShape.AUTO,
+    /** Added to the size of the camera hole. A circle only uses the width. */
+    val ringWidthDp: Float = 0f,
+    val ringHeightDp: Float = 0f,
 ) {
     companion object {
         val SIZE_DP = 3f..14f
         val RING_OFFSET_DP = -60f..60f
         val RING_GAP_DP = -10f..30f
         val RING_STROKE_DP = 1f..8f
+        val RING_SIZE_DP = -40f..100f
     }
 }

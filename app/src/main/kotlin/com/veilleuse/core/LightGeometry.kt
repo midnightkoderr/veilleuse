@@ -125,15 +125,34 @@ fun Screen.holeOrDefault(): Box = hole ?: Box(
     bottom = (DEFAULT_HOLE_Y_DP + DEFAULT_HOLE_RADIUS_DP) * density,
 )
 
-/** The middle line of the ring. */
+/** The middle line of the ring. A notch reaches up to the edge of the screen. */
 fun ringBox(look: Appearance, screen: Screen): Box {
     val dp = screen.density
     val hole = screen.holeOrDefault()
     val centerX = (hole.left + hole.right) / 2 + look.ringOffsetXDp * dp
     val centerY = (hole.top + hole.bottom) / 2 + look.ringOffsetYDp * dp
     val grow = (look.ringGapDp + look.ringStrokeDp / 2) * dp
-    val halfWidth = ((hole.right - hole.left) / 2 + grow).coerceAtLeast(dp)
-    val halfHeight = ((hole.bottom - hole.top) / 2 + grow).coerceAtLeast(dp)
+    var width = hole.right - hole.left
+    var height = hole.bottom - hole.top
+    val round = minOf(width, height)
+    when (look.ringShape) {
+        RingShape.AUTO, RingShape.NOTCH -> Unit
+        RingShape.CIRCLE -> {
+            width = round
+            height = round
+        }
+        RingShape.PILL -> if (maxOf(width, height) <= round * MAX_HOLE_RATIO) {
+            width = round * PILL_RATIO
+            height = round
+        }
+    }
+    val extraHeight = if (look.ringShape == RingShape.CIRCLE) look.ringWidthDp else look.ringHeightDp
+    val halfWidth = ((width + look.ringWidthDp * dp) / 2 + grow).coerceAtLeast(dp)
+    val halfHeight = ((height + extraHeight * dp) / 2 + grow).coerceAtLeast(dp)
+    if (look.ringShape == RingShape.NOTCH) {
+        val bottom = centerY + height / 2 + extraHeight * dp + grow
+        return Box(centerX - halfWidth, 0f, centerX + halfWidth, bottom.coerceAtLeast(dp))
+    }
     return Box(centerX - halfWidth, centerY - halfHeight, centerX + halfWidth, centerY + halfHeight)
 }
 
@@ -183,6 +202,9 @@ private val SHIFTS = listOf(
 
 /** Anything wider than this is a notch and not a single camera. */
 private const val MAX_HOLE_RATIO = 1.5f
+
+/** Width of a pill around a single camera, compared to its height. */
+private const val PILL_RATIO = 2.2f
 
 /** Diameter of a camera compared to the shorter side of a box that fills a corner of the screen. */
 private const val CORNER_HOLE_SIZE = 2 / 3f

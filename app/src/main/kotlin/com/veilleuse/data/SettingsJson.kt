@@ -136,6 +136,9 @@ private fun Appearance.toJsonObject() = JSONObject()
     .put("ringStrokeDp", ringStrokeDp.toDouble())
     .put("edgeShape", edgeShape.name)
     .put("wander", wander)
+    .put("ringShape", ringShape.name)
+    .put("ringWidthDp", ringWidthDp.toDouble())
+    .put("ringHeightDp", ringHeightDp.toDouble())
 
 private fun JSONObject.toAppearance(): Appearance {
     val d = Appearance()
@@ -152,6 +155,9 @@ private fun JSONObject.toAppearance(): Appearance {
         ringStrokeDp = float("ringStrokeDp", d.ringStrokeDp, Appearance.RING_STROKE_DP),
         edgeShape = optEnum("edgeShape", d.edgeShape),
         wander = optBoolean("wander", d.wander),
+        ringShape = optEnum("ringShape", d.ringShape),
+        ringWidthDp = float("ringWidthDp", d.ringWidthDp, Appearance.RING_SIZE_DP),
+        ringHeightDp = float("ringHeightDp", d.ringHeightDp, Appearance.RING_SIZE_DP),
     )
 }
 

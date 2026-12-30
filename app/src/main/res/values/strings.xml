@@ -39,6 +39,13 @@
     <!-- Look -->
     <string name="look">Look and blinking</string>
     <string name="size">Size</string>
+    <string name="ring_auto">Automatic</string>
+    <string name="ring_circle">Circle</string>
+    <string name="ring_pill">Pill</string>
+    <string name="ring_notch">Notch</string>
+    <string name="ring_size">Extra size</string>
+    <string name="ring_width">Extra width</string>
+    <string name="ring_height">Extra height</string>
     <string name="ring_gap">Distance from the camera</string>
     <string name="ring_stroke">Thickness</string>
     <string name="ring_x">Move sideways</string>

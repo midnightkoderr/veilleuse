@@ -28,6 +28,7 @@ import com.veilleuse.core.Blink
 import com.veilleuse.core.Box
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
+import com.veilleuse.core.RingShape
 import com.veilleuse.core.Screen
 import com.veilleuse.core.holeOrDefault
 import com.veilleuse.core.levelAt
@@ -96,11 +97,13 @@ fun LightPreview(look: Appearance, lights: List<Pair<Int, Blink>>, modifier: Mod
                 val camera = phone.holeOrDefault()
                 val halfWidth = (camera.right - camera.left) / 2
                 val halfHeight = (camera.bottom - camera.top) / 2
+                // A notch hangs from the upper edge, so there the camera keeps its real height.
+                val top = if (look.ringShape == RingShape.NOTCH) camera.top else size.height / 2 - halfHeight
                 val hole = Box(
                     left = size.width / 2 - halfWidth,
-                    top = size.height / 2 - halfHeight,
+                    top = top,
                     right = size.width / 2 + halfWidth,
-                    bottom = size.height / 2 + halfHeight,
+                    bottom = top + halfHeight * 2,
                 )
                 val screen = Screen(size.width, size.height, density, hole, CORNER_DP * density)
                 val painter = LightPainter(shown, screen)

@@ -12,6 +12,7 @@ import com.veilleuse.core.KeywordTarget
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.QueueMode
+import com.veilleuse.core.RingShape
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -23,7 +24,9 @@ class SettingsJsonTest {
             enabled = false,
             defaultColor = -5,
             blink = Blink(BlinkPattern.CUSTOM, 200, 2500),
-            appearance = Appearance(LedStyle.EDGE, 7.3f, 0.1f, 0.2f, -3f, 4f, 5f, 6f, EdgeShape.LEFT_CORNER, true),
+            appearance = Appearance(
+                LedStyle.EDGE, 7.3f, 0.1f, 0.2f, -3f, 4f, 5f, 6f, EdgeShape.LEFT_CORNER, true, RingShape.PILL, 8f, -9f,
+            ),
             queueMode = QueueMode.HIGHEST_PRIORITY,
             brightness = 0.5f,
             timeoutMinutes = 0,

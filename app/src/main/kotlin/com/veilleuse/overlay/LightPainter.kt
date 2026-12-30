@@ -3,12 +3,14 @@ package com.veilleuse.overlay
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.EdgeShape
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
+import com.veilleuse.core.RingShape
 import com.veilleuse.core.Screen
 import com.veilleuse.core.cornerDotCenter
 import com.veilleuse.core.diodeCenter
@@ -23,6 +25,8 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
 
     /** Gradients are drawn at a fixed size and scaled, so each color needs only one. */
     private val gradients = HashMap<Int, Shader>()
+
+    private val ring by lazy { ringPath() }
 
     /** [level] is the brightness from 0 to 1. */
     fun draw(canvas: Canvas, color: Int, level: Float, shift: Point) {
@@ -79,18 +83,42 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
     }
 
     private fun drawRing(canvas: Canvas, color: Int, level: Float) {
-        val box = ringBox(look, screen)
-        // Fully rounded, so a round hole gets a circle and a wide one gets a pill.
-        val radius = minOf(box.right - box.left, box.bottom - box.top) / 2
         fun line(width: Float, lineColor: Int, alpha: Float) {
             stroke.strokeWidth = look.ringStrokeDp * screen.density * width
             stroke.color = withAlpha(lineColor, alpha * level)
-            canvas.drawRoundRect(box.left, box.top, box.right, box.bottom, radius, radius, stroke)
+            canvas.drawPath(ring, stroke)
         }
         line(3f, color, 0.08f)
         line(1.8f, color, 0.2f)
         line(1f, color, 1f)
         line(0.35f, mixWithWhite(color, 0.6f), 1f)
+    }
+
+    /** Clockwise from the middle of the top. A notch goes from its left end to its right end. */
+    private fun ringPath() = Path().apply {
+        val (left, top, right, bottom) = ringBox(look, screen)
+        // Fully rounded, so a round hole gets a circle and a wide one gets a pill.
+        val size = minOf(right - left, bottom - top)
+        val radius = size / 2
+        if (look.ringShape == RingShape.NOTCH) {
+            moveTo(left, top)
+            lineTo(left, bottom - radius)
+            arcTo(left, bottom - size, left + size, bottom, 180f, -90f, false)
+            lineTo(right - radius, bottom)
+            arcTo(right - size, bottom - size, right, bottom, 90f, -90f, false)
+            lineTo(right, top)
+        } else {
+            moveTo((left + right) / 2, top)
+            lineTo(right - radius, top)
+            arcTo(right - size, top, right, top + size, 270f, 90f, false)
+            lineTo(right, bottom - radius)
+            arcTo(right - size, bottom - size, right, bottom, 0f, 90f, false)
+            lineTo(left + radius, bottom)
+            arcTo(left, bottom - size, left + size, bottom, 90f, 90f, false)
+            lineTo(left, top + radius)
+            arcTo(left, top, left + size, top + size, 180f, 90f, false)
+            close()
+        }
     }
 
     private fun drawGradient(
