@@ -1,0 +1,329 @@
+package com.veilleuse.overlay
+
+import android.accessibilityservice.AccessibilityService
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
+import android.media.AudioManager
+import android.os.BatteryManager
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
+import android.view.Display
+import android.view.WindowManager
+import com.veilleuse.core.Action
+import com.veilleuse.core.BatteryStatus
+import com.veilleuse.core.Conditions
+import com.veilleuse.core.Event
+import com.veilleuse.core.LedSettings
+import com.veilleuse.core.LedSignal
+import com.veilleuse.core.LedStateManager
+import com.veilleuse.core.LightSession
+import com.veilleuse.core.Phase
+import com.veilleuse.core.batterySignal
+import com.veilleuse.core.blockReason
+import com.veilleuse.service.SensorPocketGuard
+import java.util.Calendar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+
+/**
+ * Feeds system events into [LightSession] and carries out its decisions. Everything runs on the
+ * main thread.
+ *
+ * Apps can't draw on a panel that is off, nor reliably above the system's always-on display. So the
+ * light needs the screen to be on, covered by a black window at low brightness. On AMOLED the black
+ * pixels are off, but the processor and the panel electronics stay awake; that is the battery cost
+ * the timeout, pocket detection and battery limit keep in check.
+ */
+class LedOverlayController(
+    private val service: AccessibilityService,
+    private val ledState: LedStateManager,
+    private val settingsFlow: StateFlow<LedSettings?>,
+) {
+    private val power = service.getSystemService(PowerManager::class.java)
+    private val windows = service.getSystemService(WindowManager::class.java)
+    private val audio = service.getSystemService(AudioManager::class.java)
+    private val notifications = service.getSystemService(NotificationManager::class.java)
+
+    private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val session = LightSession()
+    private val guard = SensorPocketGuard(
+        service,
+        onCovered = { dispatch(Event.COVERED) },
+        onUncovered = {
+            holdCpu()
+            dispatch(Event.UNCOVERED)
+        },
+    )
+
+    private var view: LedView? = null
+    private var battery = BatteryStatus()
+
+    /** Keeps the CPU running between "screen off" and the first frame. Always has a timeout. */
+    private val cpuLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Veilleuse:start")
+        .apply { setReferenceCounted(false) }
+
+    // FLAG_KEEP_SCREEN_ON keeps a lit screen on but can't wake a dark one. Only this kind of lock
+    // can, despite its deprecation. Android 14+ also requires the TURN_SCREEN_ON permission.
+    @Suppress("DEPRECATION")
+    private val screenLock = power.newWakeLock(
+        PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+        "Veilleuse:wake",
+    ).apply { setReferenceCounted(false) }
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> dispatch(Event.SCREEN_OFF)
+                Intent.ACTION_SCREEN_ON -> dispatch(Event.SCREEN_ON)
+                Intent.ACTION_USER_PRESENT -> dispatch(Event.UNLOCKED)
+                Intent.ACTION_BATTERY_CHANGED -> onBatteryChanged(intent)
+            }
+        }
+    }
+
+    // The black window would cover the incoming call screen, so make room at once.
+    private val callListener = AudioManager.OnModeChangedListener { if (inCall(it)) dispatch(Event.YIELD) }
+
+    private val probeDone = Runnable {
+        when {
+            power.isInteractive -> dispatch(Event.SCREEN_ON)
+            guard.coveredNow -> {
+                dispatch(Event.COVERED)
+                guard.waitForUncover()
+            }
+            else -> dispatch(Event.PROBE_CLEAR)
+        }
+    }
+    private val timedOut = Runnable { dispatch(Event.TIMED_OUT) }
+    private val wake = Runnable { wakeScreen() }
+    private val checkAwake = Runnable { if (!power.isInteractive) dispatch(Event.WAKE_FAILED) }
+    private val lateRemoval = Runnable { removeWindow() }
+
+    /** Notices the start of bedtime while lit. The light doesn't come back by itself afterwards. */
+    private val recheck = object : Runnable {
+        override fun run() {
+            conditionsChanged()
+            if (session.phase == Phase.LIT) main.postDelayed(this, RECHECK_MS)
+        }
+    }
+
+    fun start() {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+        }
+        service.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        audio.addOnModeChangedListener(service.mainExecutor, callListener)
+        scope.launch { ledState.yields.collect { dispatch(Event.YIELD) } }
+        scope.launch {
+            var lastAlert = ledState.state.value.alertId
+            combine(ledState.state, settingsFlow.filterNotNull(), ::Pair).collect { (state, settings) ->
+                ledState.setBattery(batterySignal(battery, settings))
+                if (state.alertId != lastAlert) {
+                    lastAlert = state.alertId
+                    dispatch(Event.NEW_SIGNAL)
+                }
+                conditionsChanged()
+                view?.setQueue(queue(settings))
+            }
+        }
+    }
+
+    fun stop() {
+        scope.cancel()
+        main.removeCallbacksAndMessages(null)
+        guard.stop()
+        audio.removeOnModeChangedListener(callListener)
+        service.unregisterReceiver(receiver)
+        removeWindow()
+        if (screenLock.isHeld) screenLock.release()
+        if (cpuLock.isHeld) cpuLock.release()
+    }
+
+    private fun conditionsChanged() =
+        dispatch(if (inCall(audio.mode)) Event.YIELD else Event.CONDITIONS_CHANGED)
+
+    private fun dispatch(event: Event) {
+        val now = SystemClock.elapsedRealtime()
+        when (session.on(event, allowed(), !power.isInteractive, now)) {
+            Action.NONE -> Unit
+            Action.PROBE -> probe()
+            Action.SHOW -> show()
+            Action.REWAKE -> wakeScreen()
+            Action.HIDE -> hide(lock = false)
+            Action.HIDE_AND_LOCK -> hide(lock = true)
+            Action.STOP_WATCHING -> {
+                main.removeCallbacks(probeDone)
+                guard.stop()
+            }
+        }
+        main.removeCallbacks(timedOut)
+        val timeoutMinutes = settingsFlow.value?.timeoutMinutes ?: 0
+        if (session.phase == Phase.LIT && timeoutMinutes > 0) {
+            main.postDelayed(timedOut, session.remainingMs(timeoutMinutes * 60_000L, now))
+        }
+    }
+
+    private fun allowed(): Boolean {
+        val settings = settingsFlow.value ?: return false
+        val clock = Calendar.getInstance()
+        val conditions = Conditions(
+            hasSignals = queue(settings).isNotEmpty(),
+            battery = battery,
+            minuteOfDay = clock.get(Calendar.HOUR_OF_DAY) * 60 + clock.get(Calendar.MINUTE),
+            inCall = inCall(audio.mode),
+        )
+        return blockReason(settings, conditions) == null
+    }
+
+    /** The listener already drops notifications hidden by DND; the battery light has to follow too. */
+    private fun queue(settings: LedSettings): List<LedSignal> {
+        val dnd = notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
+        return ledState.state.value.queue(settings.queueMode, hideBattery = settings.respectDnd && dnd)
+    }
+
+    private fun inCall(mode: Int) = mode == AudioManager.MODE_RINGTONE ||
+        mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
+
+    /**
+     * Waits before waking the screen: the system finishes its own screen-off transition, and the
+     * sensors can tell whether the phone is in a pocket.
+     */
+    private fun probe() {
+        holdCpu()
+        if (settingsFlow.value?.pocketDetection == true) guard.start()
+        main.removeCallbacks(probeDone)
+        main.postDelayed(probeDone, PROBE_MS)
+    }
+
+    private fun show() {
+        val settings = settingsFlow.value ?: return
+        main.removeCallbacks(lateRemoval)
+        removeWindow()
+        if (settings.pocketDetection) guard.start()
+
+        val newView = LedView(service) { dispatch(Event.DOUBLE_TAP) }
+        newView.setQueue(queue(settings))
+        // Wake the panel only after the black window has been drawn. Otherwise the lock screen
+        // flashes first, most visibly on HyperOS. The second call is for systems that don't draw
+        // windows while the screen is off.
+        newView.onFirstDraw = {
+            main.removeCallbacks(wake)
+            main.postDelayed(wake, FRAME_MS)
+        }
+        main.postDelayed(wake, FIRST_DRAW_TIMEOUT_MS)
+        try {
+            windows.addView(newView, layoutParams(settings))
+            view = newView
+        } catch (e: WindowManager.BadTokenException) {
+            // The service was switched off a moment ago; stop() follows.
+            Log.w(TAG, "Could not add the overlay", e)
+            dispatch(Event.WAKE_FAILED)
+            return
+        }
+        main.postDelayed(checkAwake, FIRST_DRAW_TIMEOUT_MS + WAKE_CHECK_MS)
+        main.postDelayed(recheck, RECHECK_MS)
+    }
+
+    private fun wakeScreen() {
+        if (session.phase == Phase.LIT && !power.isInteractive) screenLock.acquire(SCREEN_LOCK_MS)
+    }
+
+    private fun hide(lock: Boolean) {
+        listOf(wake, checkAwake, recheck).forEach(main::removeCallbacks)
+        if (session.phase == Phase.COVERED) guard.waitForUncover() else guard.stop()
+        if (screenLock.isHeld) screenLock.release()
+        // Without the lock action, the lock screen would stay visible until the normal timeout.
+        if (lock && service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)) {
+            // Remove the window once the panel is off, so that the lock screen doesn't flash.
+            main.postDelayed(lateRemoval, LATE_REMOVAL_MS)
+        } else {
+            removeWindow()
+        }
+    }
+
+    private fun removeWindow() {
+        view?.let { windows.removeViewImmediate(it) }
+        view = null
+    }
+
+    private fun layoutParams(settings: LedSettings) = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        // Not focusable: keys, and with them the power button, keep working as usual.
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.OPAQUE,
+    ).apply {
+        title = "Veilleuse"
+        screenBrightness = settings.brightness
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        fitInsetsTypes = 0 // also cover the status and navigation bars
+        windowAnimations = 0
+        preferredDisplayModeId = slowestModeId()
+    }
+
+    /** A lower refresh rate saves power. Below about 30 Hz, fading would look choppy. */
+    private fun slowestModeId(): Int {
+        val display = service.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+            ?: return 0
+        val current = display.mode
+        return display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .filter { it.refreshRate > 29f }
+            .minByOrNull { it.refreshRate }
+            ?.modeId ?: 0
+    }
+
+    private fun onBatteryChanged(intent: Intent) {
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        if (level < 0 || scale <= 0) return
+        val status = BatteryStatus(
+            percent = level * 100 / scale,
+            plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0,
+        )
+        if (status == battery) return
+        battery = status
+        settingsFlow.value?.let { ledState.setBattery(batterySignal(status, it)) }
+        conditionsChanged()
+    }
+
+    private fun holdCpu() = cpuLock.acquire(CPU_LOCK_MS)
+
+    private companion object {
+        const val TAG = "Veilleuse"
+        const val PROBE_MS = 700L
+        
+        /** Two frames at 60 Hz, so that the drawn buffer has reached the panel. */
+        const val FRAME_MS = 34L
+        const val FIRST_DRAW_TIMEOUT_MS = 500L
+        const val WAKE_CHECK_MS = 1500L
+        const val SCREEN_LOCK_MS = 1000L
+        const val LATE_REMOVAL_MS = 500L
+        const val RECHECK_MS = 60_000L
+
+        /** Covers probing, the first frame and the check that the screen really woke. */
+        const val CPU_LOCK_MS = 4_000L
+    }
+}

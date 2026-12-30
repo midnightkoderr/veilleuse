@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Veilleuse</string>
+    <string name="accessibility_description">Shows the notification light on a black screen above the lock screen, and switches the screen off again afterwards. It can\'t read your screen and receives no information about what you do.</string>
 </resources>

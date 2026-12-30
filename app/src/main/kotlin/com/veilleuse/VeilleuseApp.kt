@@ -1,0 +1,39 @@
+package com.veilleuse
+
+import android.app.Application
+import com.veilleuse.core.LedStateManager
+import com.veilleuse.data.AppColors
+import com.veilleuse.data.SettingsRepository
+import com.veilleuse.service.LedNotificationListenerService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Holds what the two system-bound services and the UI share. */
+class VeilleuseApp : Application() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    val ledState = LedStateManager()
+    lateinit var settings: SettingsRepository
+        private set
+    lateinit var appColors: AppColors
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        settings = SettingsRepository(this, scope)
+        appColors = AppColors(this, scope)
+        scope.launch {
+            // Give the system time to bind the listener by itself first.
+            delay(LISTENER_GRACE_MS)
+            LedNotificationListenerService.reconnectIfDropped(this@VeilleuseApp)
+        }
+    }
+
+    private companion object {
+        const val LISTENER_GRACE_MS = 10_000L
+    }
+}
