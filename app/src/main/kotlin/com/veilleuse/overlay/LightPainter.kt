@@ -13,6 +13,8 @@ import com.veilleuse.core.Appearance
 import com.veilleuse.core.BlinkPattern
 import com.veilleuse.core.Box
 import com.veilleuse.core.EdgeShape
+import com.veilleuse.core.Gauge
+import com.veilleuse.core.GaugeSign
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.LinePiece
 import com.veilleuse.core.Point
@@ -21,6 +23,7 @@ import com.veilleuse.core.Screen
 import com.veilleuse.core.cornerDotCenter
 import com.veilleuse.core.diodeCenter
 import com.veilleuse.core.edgeLine
+import com.veilleuse.core.gaugeParts
 import com.veilleuse.core.movingPieces
 import com.veilleuse.core.ringBox
 import com.veilleuse.core.ringParts
@@ -72,6 +75,53 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
             else -> drawCornerDot(canvas, color, level)
         }
         canvas.restoreToCount(save)
+    }
+
+    /** Fills the line up to the fraction of the [gauge]. [progress] moves a gauge without a fraction. */
+    fun drawGauge(canvas: Canvas, gauge: Gauge, shift: Point, progress: Float) {
+        if (!look.isLine) return
+        val save = canvas.save()
+        canvas.translate(shift.x, shift.y)
+        val signSize = maxOf(MIN_SIGN_DP * screen.density, lineWidth * SIGN_SIZE)
+        val halfGap = if (gauge.sign == GaugeSign.NONE) 0f else signSize * SIGN_GAP / lineLength.length
+        val fraction = gauge.fraction
+        if (fraction == null) {
+            drawLine(canvas, listOf(gauge.color), 1f, BlinkPattern.SPINNER, progress)
+        } else {
+            for ((from, to) in gaugeParts(1f, halfGap)) {
+                cutPiece(LinePiece(from, to, 1f, 0))
+                drawPart(canvas, piece, gauge.color, TRACK_LEVEL)
+            }
+            for ((from, to) in gaugeParts(fraction, halfGap)) {
+                cutPiece(LinePiece(from, to, 1f, 0))
+                drawPart(canvas, piece, gauge.color, 1f)
+            }
+        }
+        val place = FloatArray(2)
+        lineLength.getPosTan(lineLength.length / 2, place, null)
+        fill.shader = null
+        fill.color = gauge.color
+        if (gauge.sign != GaugeSign.NONE) canvas.drawPath(signPath(gauge.sign, place[0], place[1], signSize), fill)
+        gauge.label?.let { label ->
+            fill.textSize = LABEL_DP * screen.density
+            fill.textAlign = Paint.Align.CENTER
+            // Below the ring, but above the line at the lower edge of the screen.
+            val below = if (look.style == LedStyle.EDGE) -signSize else signSize / 2 + fill.textSize * 1.2f
+            canvas.drawText(label, place[0], place[1] + below, fill)
+        }
+        canvas.restoreToCount(save)
+    }
+
+    /** The [sign] around a point. The corners are given in a square from -1 to 1. */
+    private fun signPath(sign: GaugeSign, x: Float, y: Float, size: Float) = Path().apply {
+        val corners = if (sign == GaugeSign.BOLT) BOLT else ARROW
+        val turn = if (sign == GaugeSign.UP) -1 else 1
+        for (index in corners.indices step 2) {
+            val cornerX = x + corners[index] * size / 2
+            val cornerY = y + corners[index + 1] * turn * size / 2
+            if (index == 0) moveTo(cornerX, cornerY) else lineTo(cornerX, cornerY)
+        }
+        close()
     }
 
     private fun drawDiode(canvas: Canvas, color: Int, level: Float) {
@@ -254,6 +304,18 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
         const val GRADIENT_RADIUS = 100f
 
         const val HUES = 36
+
+        const val MIN_SIGN_DP = 8f
+        const val LABEL_DP = 12f
+
+        /** Compared to the thickness of the line. */
+        const val SIGN_SIZE = 2.6f
+
+        /** Half of the space for the sign, compared to its size. */
+        const val SIGN_GAP = 0.8f
+        const val TRACK_LEVEL = 0.18f
+        val BOLT = floatArrayOf(0.3f, -1f, -0.6f, 0.15f, -0.05f, 0.15f, -0.3f, 1f, 0.6f, -0.2f, 0.05f, -0.2f)
+        val ARROW = floatArrayOf(-0.25f, -0.9f, 0.25f, -0.9f, 0.25f, 0f, 0.75f, 0f, 0f, 0.9f, -0.75f, 0f, -0.25f, 0f)
 
         /** Thickness of the line around the screen, compared to the size of a diode. */
         const val EDGE_WIDTH = 0.4f

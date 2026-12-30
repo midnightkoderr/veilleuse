@@ -17,7 +17,7 @@ import com.veilleuse.VeilleuseApp
 import com.veilleuse.core.AppTheme
 import com.veilleuse.core.LedSettings
 
-enum class Place { HOME, LOOK, SETTINGS, SETUP, POSITION, APPS, RULES, CONDITIONS, DESIGN, BACKUP }
+enum class Place { HOME, LOOK, SETTINGS, SETUP, POSITION, APPS, RULES, CONDITIONS, EXTRAS, DESIGN, BACKUP }
 
 private val StackSaver = listSaver<SnapshotStateList<Place>, String>(
     save = { stack -> stack.map { it.name } },
@@ -97,6 +97,7 @@ fun VeilleuseUi(app: VeilleuseApp) {
                 Place.APPS -> AppsScreen(app, settings, ::back)
                 Place.RULES -> RulesScreen(settings, app.settings::edit, ::back)
                 Place.CONDITIONS -> ConditionsScreen(settings, app.settings::edit, ::back)
+                Place.EXTRAS -> ExtrasScreen(settings, app.settings::edit, ::back)
                 Place.DESIGN -> DesignScreen(settings, app.settings::edit, ::back)
                 Place.BACKUP -> BackupScreen(app, ::back)
             }

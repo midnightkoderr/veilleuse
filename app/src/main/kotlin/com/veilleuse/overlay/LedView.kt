@@ -11,7 +11,9 @@ import android.view.View
 import android.view.WindowInsets
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.BlinkPattern
+import com.veilleuse.core.Gauge
 import com.veilleuse.core.LedSignal
+import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
 import com.veilleuse.core.burnInShift
 import com.veilleuse.core.levelAt
@@ -48,6 +50,14 @@ class LedView(
             startOver()
         }
 
+    /** Shows while the queue is empty. It is always a line, so other looks use the camera ring for it. */
+    var gauge: Gauge? = null
+        set(value) {
+            if (value == field) return
+            field = value
+            if (queue.isEmpty()) invalidate()
+        }
+
     private var queue: List<LedSignal> = emptyList()
 
     /** What the current blink shows. */
@@ -64,6 +74,11 @@ class LedView(
 
     /** Depends on the appearance and the screen, so it is created again when either changes. */
     private var painter: LightPainter? = null
+        set(value) {
+            field = value
+            if (value == null) gaugePainter = null
+        }
+    private var gaugePainter: LightPainter? = null
 
     private val gestures = GestureDetector(
         context,
@@ -153,6 +168,8 @@ class LedView(
             queue.firstOrNull()?.let { painter().draw(canvas, listOf(it.color), 1f, shift) }
         } else if (lit) {
             drawLight(canvas)
+        } else if (queue.isEmpty()) {
+            gauge?.let { drawGauge(canvas, it) }
         }
         onFirstDraw?.let {
             onFirstDraw = null
@@ -181,6 +198,18 @@ class LedView(
         }
     }
 
+    private fun drawGauge(canvas: Canvas, gauge: Gauge) {
+        val painter = gaugePainter ?: LightPainter(
+            if (appearance.isLine) appearance else appearance.copy(style = LedStyle.CUTOUT_RING),
+            screenShape(this, width.toFloat(), height.toFloat()),
+        ).also { gaugePainter = it }
+        val now = SystemClock.elapsedRealtime()
+        val place = if (live) Point(0f, 0f) else burnInShift(now)
+        painter.drawGauge(canvas, gauge, place, (now % GAUGE_TURN_MS) / GAUGE_TURN_MS.toFloat())
+        // A gauge with a known fraction only moves against burn-in.
+        if (gauge.fraction == null) postInvalidateOnAnimation() else postInvalidateDelayed(GAUGE_FRAME_MS)
+    }
+
     private fun painter() = painter ?: LightPainter(
         shownLook,
         screenShape(this, width.toFloat(), height.toFloat()),
@@ -191,5 +220,10 @@ class LedView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         gestures.onTouchEvent(event)
         return true
+    }
+
+    private companion object {
+        const val GAUGE_TURN_MS = 2400L
+        const val GAUGE_FRAME_MS = 60_000L
     }
 }

@@ -42,6 +42,11 @@ class SettingsJsonTest {
             chargingLight = true,
             theme = AppTheme.LIGHT,
             icon = AppIcon.CANDLE,
+            chargingRing = true,
+            transferRing = true,
+            gaugePercent = true,
+            showWhileUsing = true,
+            lightOnMove = true,
             appRules = mapOf("a.b" to AppRule(false, -1, Blink(BlinkPattern.HEARTBEAT)), "c" to AppRule()),
             keywordRules = listOf(KeywordRule("Ada \"A\"", KeywordTarget.TITLE, -2, Blink()), KeywordRule("x")),
         )

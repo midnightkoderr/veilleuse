@@ -6,14 +6,17 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.veilleuse.VeilleuseApp
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.LedSignal
 import com.veilleuse.core.NotificationFacts
+import com.veilleuse.core.Transfer
 import com.veilleuse.core.resolveLook
 import com.veilleuse.core.shouldLight
+import com.veilleuse.core.transferSign
 import com.veilleuse.data.AppColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +70,11 @@ class LedNotificationListenerService : NotificationListenerService() {
         if (sbn.notification.needsScreen()) app.ledState.yieldScreen()
 
         val settings = app.settings.settings.value ?: return // rebuild() follows once they are loaded
+        val transfer = toTransfer(sbn, settings)
+        if (transfer != null) {
+            app.ledState.putTransfer(transfer)
+            return
+        }
         val signal = toSignal(sbn, rankingMap, settings) { active() }
         if (signal == null) {
             app.ledState.remove(sbn.key)
@@ -90,7 +98,10 @@ class LedNotificationListenerService : NotificationListenerService() {
         val settings = app.settings.settings.value ?: return
         val active = active()
         val ranking = currentRanking
-        app.ledState.replaceNotifications(active.mapNotNull { sbn -> toSignal(sbn, ranking, settings) { active } })
+        app.ledState.replaceNotifications(
+            active.mapNotNull { sbn -> toSignal(sbn, ranking, settings) { active } },
+            active.mapNotNull { sbn -> toTransfer(sbn, settings) },
+        )
     }
 
     private fun active(): List<StatusBarNotification> = try {
@@ -99,6 +110,33 @@ class LedNotificationListenerService : NotificationListenerService() {
         // Thrown when the binding is lost during the call; onListenerDisconnected follows.
         emptyList()
     }
+
+    /** Null unless the notification has a progress bar that is still moving. */
+    private fun toTransfer(sbn: StatusBarNotification, settings: LedSettings): Transfer? {
+        if (!settings.transferRing || settings.appRules[sbn.packageName]?.enabled == false) return null
+        val extras = sbn.notification.extras ?: return null
+        val max = extras.getInt(Notification.EXTRA_PROGRESS_MAX)
+        val progress = extras.getInt(Notification.EXTRA_PROGRESS)
+        val fraction = when {
+            extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE) -> null
+            max <= 0 || progress >= max -> return null
+            else -> (progress.toFloat() / max).coerceAtLeast(0f)
+        }
+        return Transfer(
+            key = sbn.key,
+            packageName = sbn.packageName,
+            fraction = fraction,
+            color = settings.appRules[sbn.packageName]?.color ?: autoColor(sbn, settings),
+            sign = transferSign(
+                sbn.packageName,
+                extras.text(Notification.EXTRA_TITLE) + "\n" + extras.text(Notification.EXTRA_TEXT),
+            ),
+            updatedAt = SystemClock.elapsedRealtime(),
+        )
+    }
+
+    private fun autoColor(sbn: StatusBarNotification, settings: LedSettings): Int =
+        app.appColors.iconColor(sbn.packageName) ?: AppColors.vivid(sbn.notification.color) ?: settings.defaultColor
 
     private fun toSignal(
         sbn: StatusBarNotification,
@@ -130,11 +168,7 @@ class LedNotificationListenerService : NotificationListenerService() {
             title = extras.text(Notification.EXTRA_TITLE) + "\n" + extras.text(Notification.EXTRA_CONVERSATION_TITLE),
             text = extras.text(Notification.EXTRA_TEXT) + "\n" + extras.text(Notification.EXTRA_BIG_TEXT),
             settings = settings,
-            autoColor = {
-                app.appColors.iconColor(sbn.packageName)
-                    ?: AppColors.vivid(notification.color)
-                    ?: settings.defaultColor
-            },
+            autoColor = { autoColor(sbn, settings) },
         )
         return LedSignal(sbn.key, sbn.packageName, look.color, look.blink, look.source, sbn.postTime)
     }

@@ -21,6 +21,7 @@ enum class RowIcon(val image: Int, val color: Color) {
     APPS(R.drawable.ic_apps, Color(0xFF0A84FF)),
     RULES(R.drawable.ic_person, Color(0xFFFF375F)),
     CONDITIONS(R.drawable.ic_clock, Color(0xFFE08600)),
+    EXTRAS(R.drawable.ic_sliders, Color(0xFF30A46C)),
     DESIGN(R.drawable.ic_brush, Color(0xFFBF5AF2)),
     BACKUP(R.drawable.ic_save, Color(0xFF0095A8)),
     SETUP(R.drawable.ic_check, Color(0xFF28A745)),

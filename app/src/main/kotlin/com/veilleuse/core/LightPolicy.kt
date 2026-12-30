@@ -28,9 +28,9 @@ private const val DAY_MINUTES = 24 * 60
 fun isBedtime(minuteOfDay: Int, start: Int, end: Int): Boolean =
     (minuteOfDay - start).mod(DAY_MINUTES) < (end - start).mod(DAY_MINUTES)
 
-private const val RED = 0xFFFF1744.toInt()
-private const val AMBER = 0xFFFF9100.toInt()
-private const val GREEN = 0xFF00E676.toInt()
+internal const val RED = 0xFFFF1744.toInt()
+internal const val AMBER = 0xFFFF9100.toInt()
+internal const val GREEN = 0xFF00E676.toInt()
 
 /** The battery's own light, or null if there is nothing to report. */
 fun batterySignal(battery: BatteryStatus, settings: LedSettings): LedSignal? {
@@ -43,7 +43,7 @@ fun batterySignal(battery: BatteryStatus, settings: LedSettings): LedSignal? {
         postTime = 0,
     )
     return when {
-        battery.plugged && !settings.chargingLight -> null
+        battery.plugged && (!settings.chargingLight || settings.chargingRing) -> null
         battery.plugged && battery.percent >= 100 -> signal("battery:full", GREEN)
         battery.plugged -> signal("battery:charging", AMBER)
         settings.lowBatteryLight && battery.percent < settings.lowBatteryPercent -> signal("battery:low", RED)

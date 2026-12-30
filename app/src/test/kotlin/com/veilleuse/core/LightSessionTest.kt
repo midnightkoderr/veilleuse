@@ -141,4 +141,30 @@ class LightSessionTest {
         send(Event.NEW_SIGNAL, screenOff = false)
         assertEquals(60_000L, session.remainingMs(60_000, now))
     }
+
+    @Test
+    fun `moving the phone after the time limit shows the light for a moment`() {
+        light()
+        send(Event.TIMED_OUT)
+        assertEquals(true, session.resting)
+        assertEquals(Action.PROBE, send(Event.MOVED))
+        assertEquals(Action.SHOW, send(Event.PROBE_CLEAR))
+        assertEquals(LightSession.GLANCE_MS, session.remainingMs(3_600_000, now))
+        send(Event.TIMED_OUT)
+        assertEquals(true, session.resting)
+        send(Event.NEW_SIGNAL)
+        assertEquals(3_600_000, session.remainingMs(3_600_000, now))
+    }
+
+    @Test
+    fun `moving does nothing if the user switched the light off or nothing is waiting`() {
+        light()
+        now += 5_000
+        send(Event.SCREEN_OFF)
+        assertEquals(Action.NONE, send(Event.MOVED))
+        send(Event.SCREEN_ON)
+        light()
+        send(Event.TIMED_OUT)
+        assertEquals(Action.NONE, send(Event.MOVED, allowed = false))
+    }
 }

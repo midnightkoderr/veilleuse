@@ -29,6 +29,11 @@ internal fun LedSettings.toJson(): String = JSONObject()
     .put("chargingLight", chargingLight)
     .put("theme", theme.name)
     .put("icon", icon.name)
+    .put("chargingRing", chargingRing)
+    .put("transferRing", transferRing)
+    .put("gaugePercent", gaugePercent)
+    .put("showWhileUsing", showWhileUsing)
+    .put("lightOnMove", lightOnMove)
     .put(
         "appRules",
         JSONObject().also { all ->
@@ -87,6 +92,11 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
         chargingLight = o.optBoolean("chargingLight", d.chargingLight),
         theme = o.optEnum("theme", d.theme),
         icon = o.optEnum("icon", d.icon),
+        chargingRing = o.optBoolean("chargingRing", d.chargingRing),
+        transferRing = o.optBoolean("transferRing", d.transferRing),
+        gaugePercent = o.optBoolean("gaugePercent", d.gaugePercent),
+        showWhileUsing = o.optBoolean("showWhileUsing", d.showWhileUsing),
+        lightOnMove = o.optBoolean("lightOnMove", d.lightOnMove),
         appRules = o.optJSONObject("appRules")?.let { all ->
             all.keys().asSequence().mapNotNull { packageName ->
                 all.optJSONObject(packageName)?.let { rule ->

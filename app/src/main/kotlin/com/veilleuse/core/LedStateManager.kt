@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 data class LedState(
     val signals: List<LedSignal> = emptyList(),
     val alertId: Int = 0,
+    val transfers: List<Transfer> = emptyList(),
 ) {
     val testing: Boolean get() = signals.any { it.source == SignalSource.TEST }
 
@@ -40,14 +41,25 @@ class LedStateManager {
     }
 
     fun put(signal: LedSignal, alert: Boolean) = _state.update { old ->
-        LedState(
+        old.copy(
             signals = sorted(old.signals.filterNot { it.key == signal.key } + signal),
             alertId = if (alert) old.alertId + 1 else old.alertId,
         )
     }
 
     fun remove(key: String) = _state.update { old ->
-        old.copy(signals = old.signals.filterNot { it.key == key })
+        old.copy(
+            signals = old.signals.filterNot { it.key == key },
+            transfers = old.transfers.filterNot { it.key == key },
+        )
+    }
+
+    /** A transfer never wakes a dark screen; its notification changes far too often for that. */
+    fun putTransfer(transfer: Transfer) = _state.update { old ->
+        old.copy(
+            signals = old.signals.filterNot { it.key == transfer.key },
+            transfers = old.transfers.filterNot { it.key == transfer.key } + transfer,
+        )
     }
 
     fun removeTest() = _state.update { old ->
@@ -55,14 +67,25 @@ class LedStateManager {
     }
 
     /** Replaces everything that came from notifications and leaves the battery and test lights alone. */
-    fun replaceNotifications(signals: List<LedSignal>) = _state.update { old ->
-        old.copy(signals = sorted(old.signals.filter { it.source in OWN_SOURCES } + signals))
+    fun replaceNotifications(
+        signals: List<LedSignal>,
+        transfers: List<Transfer> = emptyList(),
+    ) = _state.update { old ->
+        val before = old.transfers.associateBy { it.key }
+        old.copy(
+            signals = sorted(old.signals.filter { it.source in OWN_SOURCES } + signals),
+            // One that hasn't moved since keeps its time, or a paused download would never go away.
+            transfers = transfers.map { new ->
+                val same = before[new.key]?.takeIf { it.fraction == new.fraction }
+                if (same != null) new.copy(updatedAt = same.updatedAt) else new
+            },
+        )
     }
 
     /** Battery updates arrive often, so only a different [LedSignal.key] counts as a new event. */
     fun setBattery(signal: LedSignal?) = _state.update { old ->
         val previous = old.signals.firstOrNull { it.source == SignalSource.BATTERY }
-        LedState(
+        old.copy(
             signals = sorted(old.signals.filterNot { it.source == SignalSource.BATTERY } + listOfNotNull(signal)),
             alertId = if (signal != null && signal.key != previous?.key) old.alertId + 1 else old.alertId,
         )

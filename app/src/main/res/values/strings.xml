@@ -142,6 +142,22 @@
     <string name="low_battery">Low means below</string>
     <string name="low_battery_conflict">The light already stays dark at this level. Lower the limit under “Stay dark” to see the red light.</string>
 
+    <!-- Extras -->
+    <string name="extras">Extras</string>
+    <string name="extras_text">Charging, downloads and more ways to see the light</string>
+    <string name="gauges">Rings that fill up</string>
+    <string name="gauges_text">They show around the camera, or around the screen if you chose that light. A waiting notification always comes first.</string>
+    <string name="charging_ring">Battery level while charging</string>
+    <string name="charging_ring_text">Red, amber and then green. Replaces the blinking battery light.</string>
+    <string name="transfer_ring">Downloads and uploads</string>
+    <string name="transfer_ring_text">With an arrow if the direction is known</string>
+    <string name="gauge_percent">Show the percentage</string>
+    <string name="more_light">More light</string>
+    <string name="while_using">While using the phone</string>
+    <string name="while_using_text">The light also shows above your apps</string>
+    <string name="light_on_move">When the phone is moved</string>
+    <string name="light_on_move_text">After the time limit, waiting notifications light up again for half a minute, at most every five minutes</string>
+
     <!-- Setup -->
     <string name="setup">Setup</string>
     <string name="setup_text">Permissions and background limits</string>

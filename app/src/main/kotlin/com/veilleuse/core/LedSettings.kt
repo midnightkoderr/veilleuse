@@ -45,6 +45,14 @@ data class LedSettings(
     val keywordRules: List<KeywordRule> = emptyList(),
     val theme: AppTheme = AppTheme.BLACK,
     val icon: AppIcon = AppIcon.GLOW,
+    /** The ring fills up with the battery level. It replaces the blinking of [chargingLight]. */
+    val chargingRing: Boolean = false,
+    val transferRing: Boolean = false,
+    val gaugePercent: Boolean = false,
+    /** Also shows the light above the apps while the phone is in use. */
+    val showWhileUsing: Boolean = false,
+    /** After the time limit, shows the light again for a moment when the phone is picked up. */
+    val lightOnMove: Boolean = false,
 ) {
     /** Whether several lights show at the same time, each on its own part of the line. */
     val splitsLight: Boolean get() = queueMode == QueueMode.SPLIT && appearance.isLine

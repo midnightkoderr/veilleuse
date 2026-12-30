@@ -25,6 +25,9 @@ enum class Event {
     COVERED,
     UNCOVERED,
     TIMED_OUT,
+
+    /** The phone was picked up or carried around. */
+    MOVED,
     DOUBLE_TAP,
     WAKE_FAILED,
 
@@ -45,6 +48,13 @@ class LightSession {
 
     /** Set once the light was shown long enough or switched off by hand. A new event clears it. */
     private var spent = false
+
+    /** The time limit has ended the light, and the notifications are still waiting. */
+    var resting = false
+        private set
+
+    /** The light is only back for a moment, because the phone was moved. */
+    private var glance = false
     private var usedMs = 0L
     private var litSince = 0L
     private var shownAt = 0L
@@ -93,8 +103,17 @@ class LightSession {
             else -> Action.NONE
         }
 
+        Event.MOVED -> if (phase == Phase.IDLE && resting && allowed && screenOff) {
+            refresh(now)
+            glance = true
+            startIf(true)
+        } else {
+            Action.NONE
+        }
+
         Event.TIMED_OUT -> if (phase == Phase.LIT) {
             spent = true
+            resting = true
             stop(Action.HIDE_AND_LOCK, now)
         } else {
             Action.NONE
@@ -111,7 +130,8 @@ class LightSession {
     /** Only time spent blinking counts, so a phone in a pocket keeps its remaining time. */
     fun remainingMs(timeoutMs: Long, now: Long): Long {
         val current = if (phase == Phase.LIT) now - litSince else 0
-        return (timeoutMs - usedMs - current).coerceAtLeast(0)
+        val limit = if (glance) minOf(timeoutMs, GLANCE_MS) else timeoutMs
+        return (limit - usedMs - current).coerceAtLeast(0)
     }
 
     private fun startIf(condition: Boolean): Action {
@@ -137,6 +157,8 @@ class LightSession {
 
     private fun refresh(now: Long) {
         spent = false
+        resting = false
+        glance = false
         usedMs = 0
         litSince = now
     }
@@ -157,5 +179,6 @@ class LightSession {
 
     companion object {
         const val EARLY_OFF_MS = 1500L
+        const val GLANCE_MS = 30_000L
     }
 }

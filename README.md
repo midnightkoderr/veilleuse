@@ -19,7 +19,8 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 - Colors extracted from each app's icon, with per-app color and pattern overrides.
 - Contact and keyword rules, matched against notifications in memory only.
 - Several unread apps at once, each on its own part of the camera ring or the line around the screen. They can also take turns, as they always do with the other lights, or only the most important one shows.
-- Optional low-battery and charging indicators.
+- Optional low-battery and charging indicators, and rings that fill up with the battery level or a download.
+- Optionally also above your apps while you use the phone, and again for a moment when you pick it up.
 
 **Battery and burn-in protection**
 - Pixel shifting to reduce AMOLED burn-in, and optionally a new random place for the diode every minute while the screen is dark.

@@ -22,6 +22,7 @@ import com.veilleuse.core.Appearance
 import com.veilleuse.core.BatteryStatus
 import com.veilleuse.core.Conditions
 import com.veilleuse.core.Event
+import com.veilleuse.core.Gauge
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.LedSignal
 import com.veilleuse.core.LedStateManager
@@ -29,7 +30,9 @@ import com.veilleuse.core.LightSession
 import com.veilleuse.core.Phase
 import com.veilleuse.core.batterySignal
 import com.veilleuse.core.blockReason
+import com.veilleuse.core.gauge
 import com.veilleuse.core.testSignal
+import com.veilleuse.service.MotionTrigger
 import com.veilleuse.service.SensorPocketGuard
 import java.util.Calendar
 import kotlinx.coroutines.CoroutineScope
@@ -73,9 +76,12 @@ class LedOverlayController(
         },
     )
 
+    private val motion = MotionTrigger(service, ::onMoved)
+    private var lastGlance = -GLANCE_GAP_MS
+
     private var view: LedView? = null
 
-    /** The light above a screen in use, while the user tries it out. */
+    /** The light above a screen in use: for trying it out, or all the time if the user wants that. */
     private var liveView: LedView? = null
     private var battery = BatteryStatus()
 
@@ -101,6 +107,7 @@ class LedOverlayController(
                 Intent.ACTION_SCREEN_ON -> {
                     setTurnScreenOn(false)
                     dispatch(Event.SCREEN_ON)
+                    updateLive()
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     dispatch(Event.UNLOCKED)
@@ -112,7 +119,10 @@ class LedOverlayController(
     }
 
     // The black window would cover the incoming call screen, so make room at once.
-    private val callListener = AudioManager.OnModeChangedListener { if (inCall(it)) dispatch(Event.YIELD) }
+    private val callListener = AudioManager.OnModeChangedListener {
+        if (inCall(it)) dispatch(Event.YIELD)
+        updateLive()
+    }
 
     private val probeDone = Runnable {
         when {
@@ -138,6 +148,7 @@ class LedOverlayController(
     private val recheck = object : Runnable {
         override fun run() {
             conditionsChanged()
+            view?.gauge = gauge()
             if (session.phase == Phase.LIT) main.postDelayed(this, RECHECK_MS)
         }
     }
@@ -164,6 +175,7 @@ class LedOverlayController(
                 view?.setAppearance(settings.appearance)
                 view?.split = settings.splitsLight
                 view?.setQueue(queue(settings))
+                view?.gauge = gauge()
             }
         }
         scope.launch {
@@ -175,6 +187,7 @@ class LedOverlayController(
         scope.cancel()
         main.removeCallbacksAndMessages(null)
         guard.stop()
+        motion.cancel()
         audio.removeOnModeChangedListener(callListener)
         service.unregisterReceiver(receiver)
         removeWindow()
@@ -205,13 +218,27 @@ class LedOverlayController(
         if (session.phase == Phase.LIT && timeoutMinutes > 0) {
             main.postDelayed(timedOut, session.remainingMs(timeoutMinutes * 60_000L, now))
         }
+        if (session.resting && settingsFlow.value?.lightOnMove == true) motion.arm() else motion.cancel()
+    }
+
+    private fun onMoved() {
+        val now = SystemClock.elapsedRealtime()
+        // On a walk, the phone moves all the time.
+        if (now - lastGlance < GLANCE_GAP_MS || !allowed()) {
+            if (session.resting) motion.arm()
+            return
+        }
+        lastGlance = now
+        holdCpu()
+        dispatch(Event.MOVED)
     }
 
     private fun allowed(): Boolean {
         val settings = settingsFlow.value ?: return false
         val clock = Calendar.getInstance()
         val conditions = Conditions(
-            hasSignals = queue(settings).isNotEmpty(),
+            // Something without a known end isn't worth a screen that stays on.
+            hasSignals = queue(settings).isNotEmpty() || gauge()?.fraction != null,
             battery = battery,
             minuteOfDay = clock.get(Calendar.HOUR_OF_DAY) * 60 + clock.get(Calendar.MINUTE),
             inCall = inCall(audio.mode),
@@ -223,6 +250,10 @@ class LedOverlayController(
     private fun queue(settings: LedSettings): List<LedSignal> {
         val dnd = notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
         return ledState.state.value.queue(settings.queueMode, hideBattery = settings.respectDnd && dnd)
+    }
+
+    private fun gauge(): Gauge? = settingsFlow.value?.let {
+        gauge(ledState.state.value.transfers, battery, it, SystemClock.elapsedRealtime())
     }
 
     private fun inCall(mode: Int) = mode == AudioManager.MODE_RINGTONE ||
@@ -250,6 +281,7 @@ class LedOverlayController(
         newView.setAppearance(settings.appearance)
         newView.split = settings.splitsLight
         newView.setQueue(queue(settings))
+        newView.gauge = gauge()
         // Wake the panel only after the black window has been drawn. Otherwise the lock screen
         // flashes first, most visibly on HyperOS. The second call is for systems that don't draw
         // windows while the screen is off.
@@ -315,7 +347,8 @@ class LedOverlayController(
     private fun updateLive() {
         val settings = settingsFlow.value ?: return
         val draft = draftLook.value
-        val wanted = ledState.state.value.testing || draft != null
+        val trying = ledState.state.value.testing || draft != null
+        val wanted = trying || settings.showWhileUsing && allowed()
         if (!wanted || view != null || !power.isInteractive) {
             removeLive()
             return
@@ -323,7 +356,9 @@ class LedOverlayController(
         val live = liveView ?: addLive() ?: return
         live.setAppearance(draft ?: settings.appearance)
         live.steady = draft != null
-        live.setQueue(listOf(testSignal(settings)))
+        live.split = !trying && settings.splitsLight
+        live.setQueue(if (trying) listOf(testSignal(settings)) else queue(settings))
+        live.gauge = if (trying) null else gauge()
     }
 
     private fun addLive(): LedView? {
@@ -389,9 +424,13 @@ class LedOverlayController(
             plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0,
         )
         if (status == battery) return
+        val pluggedIn = status.plugged && !battery.plugged
         battery = status
         settingsFlow.value?.let { ledState.setBattery(batterySignal(status, it)) }
+        if (pluggedIn && settingsFlow.value?.chargingRing == true) dispatch(Event.NEW_SIGNAL)
         conditionsChanged()
+        view?.gauge = gauge()
+        updateLive()
     }
 
     private fun holdCpu() = cpuLock.acquire(CPU_LOCK_MS)
@@ -407,6 +446,7 @@ class LedOverlayController(
         const val SCREEN_LOCK_MS = 1000L
         const val LATE_REMOVAL_MS = 500L
         const val RECHECK_MS = 60_000L
+        const val GLANCE_GAP_MS = 5 * 60_000L
 
         /** Covers probing, the first frame and the check that the screen really woke. */
         const val CPU_LOCK_MS = 4_000L
