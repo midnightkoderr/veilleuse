@@ -1,0 +1,67 @@
+package com.veilleuse.core
+
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+/** [alertId] changes whenever something new happened that may light up a dark screen. */
+data class LedState(
+    val signals: List<LedSignal> = emptyList(),
+    val alertId: Int = 0,
+) {
+    /** The lights to show, in order. An app with several equal notifications appears once. */
+    fun queue(mode: QueueMode, hideBattery: Boolean): List<LedSignal> {
+        val visible = signals
+            .filterNot { hideBattery && it.source == SignalSource.BATTERY }
+            .distinctBy { Triple(it.packageName, it.color, it.blink) }
+        return if (mode == QueueMode.HIGHEST_PRIORITY) visible.take(1) else visible
+    }
+}
+
+/** The single source of truth for what should blink. It lives in memory only. */
+class LedStateManager {
+
+    private val _state = MutableStateFlow(LedState())
+    val state: StateFlow<LedState> = _state.asStateFlow()
+
+    private val _yields = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits when a call or an alarm needs the screen that the black overlay is covering. */
+    val yields: SharedFlow<Unit> = _yields.asSharedFlow()
+
+    fun yieldScreen() {
+        _yields.tryEmit(Unit)
+    }
+
+    fun put(signal: LedSignal, alert: Boolean) = _state.update { old ->
+        LedState(
+            signals = sorted(old.signals.filterNot { it.key == signal.key } + signal),
+            alertId = if (alert) old.alertId + 1 else old.alertId,
+        )
+    }
+
+    fun remove(key: String) = _state.update { old ->
+        old.copy(signals = old.signals.filterNot { it.key == key })
+    }
+
+    /** Replaces everything that came from notifications and leaves the battery light alone. */
+    fun replaceNotifications(signals: List<LedSignal>) = _state.update { old ->
+        old.copy(signals = sorted(old.signals.filter { it.source == SignalSource.BATTERY } + signals))
+    }
+
+    /** Battery updates arrive often, so only a different [LedSignal.key] counts as a new event. */
+    fun setBattery(signal: LedSignal?) = _state.update { old ->
+        val previous = old.signals.firstOrNull { it.source == SignalSource.BATTERY }
+        LedState(
+            signals = sorted(old.signals.filterNot { it.source == SignalSource.BATTERY } + listOfNotNull(signal)),
+            alertId = if (signal != null && signal.key != previous?.key) old.alertId + 1 else old.alertId,
+        )
+    }
+
+    private fun sorted(signals: List<LedSignal>) =
+        signals.sortedWith(compareBy<LedSignal> { it.source }.thenByDescending { it.postTime })
+}
