@@ -54,7 +54,12 @@ Please provide the implementation in structured phases:
 1. **Project Structure & Gradle Setup:** `libs.versions.toml` and `AndroidManifest.xml` (proving zero internet permissions and minimal accessibility flags).
 2. **Core Services & State Machine:** Complete Kotlin code for `LedStateManager` (StateFlow-based queue), `LedNotificationListenerService`, `LedOverlayAccessibilityService`, and `SensorPocketGuard`.
 3. **Hardware LED Renderer:** Custom Compose/View shader/gradient code implementing the realistic diode bloom, capacitor decay blink curve, and burn-in pixel shifter.
-4. **Material 3 UI & Setup Wizard:** Main dashboard (live LED preview card, quick toggles, mode selector), Per-App & Contact Rule config screen, and the OEM/Shizuku onboarding sheet.
+4. **Material 3 UI & Setup Wizard:** Main dashboard (live LED preview card, quick toggles, mode selector), Per-App & Contact Rule config screen, and the OEM/Shizuku onboarding sheet. Also includes backup and restore of the settings:
+   - **Backup folder:** The user picks a folder once with the system folder picker (Storage Access Framework, `ACTION_OPEN_DOCUMENT_TREE`). The app keeps access after a restart, and asks again if access is lost. No storage permission and no extra dependency.
+   - **Back up now:** Writes all settings and rules to `veilleuse-backup-<date>-<time>.json` in that folder, with a format version. Older backups are never overwritten.
+   - **Restore and import:** Restore lists the backups in the folder; import opens a JSON file from anywhere (`ACTION_OPEN_DOCUMENT`). Both replace all current settings, after a confirmation.
+   - **Validation:** A file that is broken, is not a Veilleuse backup or has a newer format version is rejected and changes nothing. Out-of-range values are clamped.
+   - **Privacy:** Backups contain the user's own contact and keyword rules as readable text, and a synced folder may upload them. Say so in the app and in the README. The chosen folder itself is not part of the backup.
 
 Write clean, production-grade Kotlin with comments explaining Android 14/15 foreground/overlay edge cases and wake-lock/battery trade-offs.
 
