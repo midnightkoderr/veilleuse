@@ -78,4 +78,18 @@ class LightLookTest {
         assertEquals(shifts.first(), shifts.last())
         assertEquals(burnInShift(0), burnInShift(89_999))
     }
+
+    @Test
+    fun `dragging moves the diode and the ring but not the edge light`() {
+        val screen = Screen(width = 1000f, height = 2000f, density = 2f)
+        val diode = Appearance(x = 0.5f, y = 0.5f)
+        assertEquals(diode.copy(x = 0.75f, y = 0.25f), diode.movedBy(250f, -500f, screen))
+        assertEquals(diode.copy(x = 1f, y = 0f), diode.movedBy(9000f, -9000f, screen))
+
+        val ring = Appearance(LedStyle.CUTOUT_RING)
+        assertEquals(ring.copy(ringOffsetXDp = 5f, ringOffsetYDp = -60f), ring.movedBy(10f, -9000f, screen))
+
+        val edge = Appearance(LedStyle.EDGE)
+        assertEquals(edge, edge.movedBy(10f, 10f, screen))
+    }
 }
