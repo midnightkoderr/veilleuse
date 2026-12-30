@@ -48,10 +48,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".icon.MOON"
+            android:name=".icon.ECLIPSE"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_moon"
+            android:icon="@mipmap/ic_launcher_eclipse"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -60,22 +60,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".icon.RING"
+            android:name=".icon.CANDLE"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ring"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".icon.FLAME"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_flame"
+            android:icon="@mipmap/ic_launcher_candle"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -38,7 +38,7 @@ class SettingsJsonTest {
             lowBatteryPercent = 4,
             chargingLight = true,
             theme = AppTheme.LIGHT,
-            icon = AppIcon.MOON,
+            icon = AppIcon.CANDLE,
             appRules = mapOf("a.b" to AppRule(false, -1, Blink(BlinkPattern.HEARTBEAT)), "c" to AppRule()),
             keywordRules = listOf(KeywordRule("Ada \"A\"", KeywordTarget.TITLE, -2, Blink()), KeywordRule("x")),
         )

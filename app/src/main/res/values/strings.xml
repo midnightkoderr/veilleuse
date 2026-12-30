@@ -144,9 +144,8 @@
     <string name="app_icon">App icon</string>
     <string name="app_icon_text">The launcher may need a few seconds. If Veilleuse disappears from the home screen, add it again from the app list.</string>
     <string name="icon_glow">Glow</string>
-    <string name="icon_moon">Moon</string>
-    <string name="icon_ring">Ring</string>
-    <string name="icon_flame">Flame</string>
+    <string name="icon_eclipse">Eclipse</string>
+    <string name="icon_candle">Candle</string>
     <string name="icon_phone">Phone</string>
     <string name="icon_diode">Diode</string>
 

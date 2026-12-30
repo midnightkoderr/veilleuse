@@ -17,4 +17,4 @@ fun AppTheme.isDark(systemIsDark: Boolean): Boolean = when (this) {
 }
 
 /** Launcher icons. The manifest needs an activity-alias named "com.veilleuse.icon.NAME" for each. */
-enum class AppIcon { GLOW, MOON, RING, FLAME, PHONE, DIODE }
+enum class AppIcon { GLOW, ECLIPSE, CANDLE, PHONE, DIODE }

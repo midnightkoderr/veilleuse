@@ -1,8 +1,7 @@
 <resources>
     <!-- Launcher icon backgrounds -->
-    <color name="icon_moon">#1A1B4B</color>
-    <color name="icon_ring">#0B0B12</color>
-    <color name="icon_flame">#2B1206</color>
-    <color name="icon_phone">#17302E</color>
-    <color name="icon_diode">#FFF1E6</color>
+    <color name="icon_eclipse">#05040C</color>
+    <color name="icon_candle">#0F0603</color>
+    <color name="icon_phone">#040807</color>
+    <color name="icon_diode">#0B090A</color>
 </resources>

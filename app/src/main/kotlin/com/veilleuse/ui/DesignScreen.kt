@@ -105,9 +105,8 @@ private val AppTheme.title: Int
 private val AppIcon.title: Int
     get() = when (this) {
         AppIcon.GLOW -> R.string.icon_glow
-        AppIcon.MOON -> R.string.icon_moon
-        AppIcon.RING -> R.string.icon_ring
-        AppIcon.FLAME -> R.string.icon_flame
+        AppIcon.ECLIPSE -> R.string.icon_eclipse
+        AppIcon.CANDLE -> R.string.icon_candle
         AppIcon.PHONE -> R.string.icon_phone
         AppIcon.DIODE -> R.string.icon_diode
     }
@@ -115,9 +114,8 @@ private val AppIcon.title: Int
 private val AppIcon.foreground: Int
     get() = when (this) {
         AppIcon.GLOW -> R.drawable.ic_launcher_foreground
-        AppIcon.MOON -> R.drawable.ic_launcher_moon
-        AppIcon.RING -> R.drawable.ic_launcher_ring
-        AppIcon.FLAME -> R.drawable.ic_launcher_flame
+        AppIcon.ECLIPSE -> R.drawable.ic_launcher_eclipse
+        AppIcon.CANDLE -> R.drawable.ic_launcher_candle
         AppIcon.PHONE -> R.drawable.ic_launcher_phone
         AppIcon.DIODE -> R.drawable.ic_launcher_diode
     }
@@ -125,9 +123,8 @@ private val AppIcon.foreground: Int
 private val AppIcon.background: Int
     get() = when (this) {
         AppIcon.GLOW -> android.R.color.black
-        AppIcon.MOON -> R.color.icon_moon
-        AppIcon.RING -> R.color.icon_ring
-        AppIcon.FLAME -> R.color.icon_flame
+        AppIcon.ECLIPSE -> R.color.icon_eclipse
+        AppIcon.CANDLE -> R.color.icon_candle
         AppIcon.PHONE -> R.color.icon_phone
         AppIcon.DIODE -> R.color.icon_diode
     }
