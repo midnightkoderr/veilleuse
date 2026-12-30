@@ -4,20 +4,14 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Path
-import android.graphics.RectF
 import android.os.SystemClock
-import android.view.DisplayCutout
 import android.view.GestureDetector
 import android.view.MotionEvent
-import android.view.RoundedCorner
 import android.view.View
 import android.view.WindowInsets
 import com.veilleuse.core.Appearance
-import com.veilleuse.core.Box
 import com.veilleuse.core.LedSignal
 import com.veilleuse.core.Point
-import com.veilleuse.core.Screen
 import com.veilleuse.core.burnInShift
 import com.veilleuse.core.levelAt
 
@@ -35,8 +29,7 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
     private var shift = Point(0f, 0f)
 
     private var appearance = Appearance()
-    private var hole: Box? = null
-    private var cornerRadius = 0
+    private var screenInsets: WindowInsets? = null
 
     /** Depends on the appearance and the screen, so it is created again when either changes. */
     private var painter: LightPainter? = null
@@ -95,26 +88,10 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        hole = insets.displayCutout?.let(::cameraHole)
-        cornerRadius = maxOf(
-            insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0,
-            insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0,
-        )
+        screenInsets = insets
         painter = null
         invalidate()
         return super.onApplyWindowInsets(insets)
-    }
-
-    /** The bounding box often reaches up to the screen edge; the path has the hole's real shape. */
-    private fun cameraHole(cutout: DisplayCutout): Box? {
-        val bounds = RectF(cutout.boundingRects.firstOrNull { !it.isEmpty } ?: return null)
-        val exact = RectF()
-        cutout.cutoutPath?.let { path ->
-            val part = Path().apply { addRect(bounds, Path.Direction.CW) }
-            if (part.op(path, Path.Op.INTERSECT)) part.computeBounds(exact, true)
-        }
-        val hole = if (exact.isEmpty) bounds else exact
-        return Box(hole.left, hole.top, hole.right, hole.bottom)
     }
 
     private fun restart() {
@@ -146,7 +123,7 @@ class LedView(context: Context, private val wakeRequested: () -> Unit) : View(co
 
     private fun painter() = painter ?: LightPainter(
         appearance,
-        Screen(width.toFloat(), height.toFloat(), resources.displayMetrics.density, hole, cornerRadius.toFloat()),
+        screenShape(width.toFloat(), height.toFloat(), resources.displayMetrics.density, screenInsets),
     ).also { painter = it }
 
     // Single taps are swallowed on purpose, so that a pocket can't wake the phone.
