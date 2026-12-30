@@ -14,10 +14,13 @@ import android.service.notification.StatusBarNotification
 import com.veilleuse.VeilleuseApp
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.LedSignal
+import com.veilleuse.core.LogEvent
 import com.veilleuse.core.NotificationFacts
 import com.veilleuse.core.Transfer
+import com.veilleuse.core.isNoise
 import com.veilleuse.core.resolveLook
 import com.veilleuse.core.shouldLight
+import com.veilleuse.core.skipReason
 import com.veilleuse.core.transferSign
 import com.veilleuse.data.AppColors
 import kotlinx.coroutines.CoroutineScope
@@ -33,8 +36,8 @@ import kotlinx.coroutines.launch
  * so no foreground service (with its permanent notification and Android 14+ type rules) is needed.
  *
  * Titles and texts are read to compare them with the user's rules, and when the user taps an icon on
- * the dark screen to read the message (see [read]). They are never logged or stored. Android 15+ hides texts with one-time codes from listeners like this one, so a keyword
- * rule can't match those.
+ * the dark screen to read the message (see [read]). They are never logged or stored. Android 15+ hides
+ * texts with one-time codes from listeners like this one, so a keyword rule can't match those.
  */
 class LedNotificationListenerService : NotificationListenerService() {
 
@@ -45,6 +48,7 @@ class LedNotificationListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         connected = true
         instance = this
+        app.log.add(LogEvent.CONNECTED)
         settingsJob?.cancel()
         // Also runs once right away, which loads the notifications that are already there.
         settingsJob = scope.launch { app.settings.settings.filterNotNull().collect { rebuild() } }
@@ -52,6 +56,7 @@ class LedNotificationListenerService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         disconnect()
+        app.log.add(LogEvent.DISCONNECTED)
         // Some systems drop the binding to save power; ask for it back.
         requestRebind(ComponentName(this, LedNotificationListenerService::class.java))
     }
@@ -79,7 +84,7 @@ class LedNotificationListenerService : NotificationListenerService() {
             app.ledState.putTransfer(transfer)
             return
         }
-        val signal = toSignal(sbn, rankingMap, settings) { active() }
+        val signal = toSignal(sbn, rankingMap, settings, log = true) { active() }
         if (signal == null) {
             app.ledState.remove(sbn.key)
             return
@@ -146,6 +151,7 @@ class LedNotificationListenerService : NotificationListenerService() {
         sbn: StatusBarNotification,
         rankingMap: RankingMap?,
         settings: LedSettings,
+        log: Boolean = false,
         others: () -> List<StatusBarNotification>,
     ): LedSignal? {
         val notification = sbn.notification
@@ -165,7 +171,10 @@ class LedNotificationListenerService : NotificationListenerService() {
             hiddenByDnd = ranking?.matchesInterruptionFilter() == false,
             suspended = ranking?.isSuspended == true,
         )
-        if (!shouldLight(facts, settings)) return null
+        if (!shouldLight(facts, settings)) {
+            if (log && !facts.isNoise) skipReason(facts, settings)?.let { app.log.add(it, sbn.packageName) }
+            return null
+        }
 
         val look = resolveLook(
             packageName = sbn.packageName,

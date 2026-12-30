@@ -1,11 +1,12 @@
 package com.veilleuse.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.veilleuse.R
 import com.veilleuse.core.LedSettings
 
 @Composable
-fun ExtrasScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
+fun ExtrasScreen(settings: LedSettings, edit: Edit, onLog: () -> Unit, onBack: () -> Unit) {
     Page(R.string.extras, onBack) {
         Section(R.string.gauges) {
             SwitchRow(R.string.charging_ring, settings.chargingRing, R.string.charging_ring_text) { on ->
@@ -29,6 +30,12 @@ fun ExtrasScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
                 }
                 if (settings.readMessages) Note(R.string.read_messages_privacy)
             }
+            SwitchRow(R.string.droplet, settings.droplet, R.string.droplet_text) { on ->
+                edit { it.copy(droplet = on) }
+            }
+            SwitchRow(R.string.single_tap, settings.singleTapWakes, R.string.single_tap_text) { on ->
+                edit { it.copy(singleTapWakes = on) }
+            }
         }
         Section(R.string.more_light) {
             SwitchRow(R.string.while_using, settings.showWhileUsing, R.string.while_using_text) { on ->
@@ -37,6 +44,10 @@ fun ExtrasScreen(settings: LedSettings, edit: Edit, onBack: () -> Unit) {
             SwitchRow(R.string.light_on_move, settings.lightOnMove, R.string.light_on_move_text) { on ->
                 edit { it.copy(lightOnMove = on) }
             }
+            SwitchRow(R.string.forget_on_unlock, settings.forgetOnUnlock, R.string.forget_on_unlock_text) { on ->
+                edit { it.copy(forgetOnUnlock = on) }
+            }
         }
+        Section { ActionRow(R.string.log, stringResource(R.string.log_text), RowIcon.CONDITIONS, onLog) }
     }
 }

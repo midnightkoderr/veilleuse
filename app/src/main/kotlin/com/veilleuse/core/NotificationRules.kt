@@ -18,12 +18,21 @@ private const val IMPORTANCE_NONE = 0
 private const val IMPORTANCE_MIN = 1
 private const val IMPORTANCE_LOW = 2
 
-fun shouldLight(facts: NotificationFacts, settings: LedSettings): Boolean {
-    if (facts.ongoing || facts.media || facts.progress || facts.redundantSummary || facts.suspended) return false
-    if (settings.appRules[facts.packageName]?.enabled == false) return false
-    if (settings.respectDnd && facts.hiddenByDnd) return false
+fun shouldLight(facts: NotificationFacts, settings: LedSettings): Boolean =
+    !facts.isNoise && skipReason(facts, settings) == null
+
+/** Not a message to anyone, so nobody wonders why it got no light. */
+val NotificationFacts.isNoise: Boolean get() = ongoing || media || progress || redundantSummary || suspended
+
+/** The setting that keeps this notification from lighting up, or null. */
+fun skipReason(facts: NotificationFacts, settings: LedSettings): LogEvent? {
     val lowest = if (settings.ignoreSilent) IMPORTANCE_LOW else IMPORTANCE_MIN
-    return facts.importance == null || facts.importance !in IMPORTANCE_NONE..lowest
+    return when {
+        settings.appRules[facts.packageName]?.enabled == false -> LogEvent.SKIPPED_APP_OFF
+        settings.respectDnd && facts.hiddenByDnd -> LogEvent.SKIPPED_DND
+        facts.importance != null && facts.importance in IMPORTANCE_NONE..lowest -> LogEvent.SKIPPED_SILENT
+        else -> null
+    }
 }
 
 data class Look(val color: Int, val blink: Blink, val source: SignalSource)

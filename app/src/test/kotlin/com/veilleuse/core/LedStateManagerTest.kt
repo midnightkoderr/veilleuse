@@ -90,4 +90,16 @@ class LedStateManagerTest {
         manager.setBattery(null)
         assertEquals(emptyList<String>(), keys())
     }
+
+    @Test
+    fun `seen notifications stay dark until they are updated`() {
+        manager.setBattery(signal("battery:low", source = SignalSource.BATTERY))
+        manager.put(signal("a", time = 1), alert = true)
+        manager.markSeen()
+        assertEquals(listOf("battery:low"), keys())
+        manager.replaceNotifications(listOf(signal("a", time = 1), signal("b", time = 1)))
+        assertEquals(listOf("b", "battery:low"), keys())
+        manager.replaceNotifications(listOf(signal("a", time = 2)))
+        assertEquals(listOf("a", "battery:low"), keys())
+    }
 }

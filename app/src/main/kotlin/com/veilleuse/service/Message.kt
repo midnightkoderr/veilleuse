@@ -58,7 +58,8 @@ internal fun readMessage(context: Context, sbn: StatusBarNotification): Message?
         app = appName(context, sbn.packageName),
         title = text(Notification.EXTRA_CONVERSATION_TITLE).ifEmpty { text(Notification.EXTRA_TITLE) },
         lines = conversation(extras).ifEmpty {
-            listOf(text(Notification.EXTRA_BIG_TEXT).ifEmpty { text(Notification.EXTRA_TEXT) }).filter { it.isNotEmpty() }
+            val text = text(Notification.EXTRA_BIG_TEXT).ifEmpty { text(Notification.EXTRA_TEXT) }
+            listOf(text).filter { it.isNotEmpty() }
         },
         // Replying asks for the PIN itself, see ReplyActivity.
         reply = notification.actions.orEmpty().firstOrNull { action ->

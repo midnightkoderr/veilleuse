@@ -22,15 +22,18 @@ import com.veilleuse.core.Appearance
 import com.veilleuse.core.BatteryStatus
 import com.veilleuse.core.Conditions
 import com.veilleuse.core.Event
+import com.veilleuse.core.EventLog
 import com.veilleuse.core.Gauge
 import com.veilleuse.core.LedSettings
 import com.veilleuse.core.LedSignal
 import com.veilleuse.core.LedStateManager
 import com.veilleuse.core.LightSession
+import com.veilleuse.core.LogEvent
 import com.veilleuse.core.Phase
 import com.veilleuse.core.batterySignal
 import com.veilleuse.core.blockReason
 import com.veilleuse.core.gauge
+import com.veilleuse.core.logEvent
 import com.veilleuse.core.testSignal
 import com.veilleuse.service.Message
 import com.veilleuse.service.MotionTrigger
@@ -60,6 +63,7 @@ class LedOverlayController(
     private val settingsFlow: StateFlow<LedSettings?>,
     private val draftLook: StateFlow<Appearance?>,
     private val messages: Messages,
+    private val log: EventLog,
 ) {
     private val power = service.getSystemService(PowerManager::class.java)
     private val windows = service.getSystemService(WindowManager::class.java)
@@ -122,6 +126,7 @@ class LedOverlayController(
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     dispatch(Event.UNLOCKED)
+                    if (settingsFlow.value?.forgetOnUnlock == true) ledState.markSeen()
                     updateLive()
                 }
                 Intent.ACTION_BATTERY_CHANGED -> onBatteryChanged(intent)
@@ -179,7 +184,8 @@ class LedOverlayController(
             var lastAlert = ledState.state.value.alertId
             combine(ledState.state, settingsFlow.filterNotNull(), ::Pair).collect { (state, settings) ->
                 ledState.setBattery(batterySignal(battery, settings))
-                if (state.alertId != lastAlert) {
+                val alerted = state.alertId != lastAlert
+                if (alerted) {
                     lastAlert = state.alertId
                     dispatch(Event.NEW_SIGNAL)
                 }
@@ -189,6 +195,7 @@ class LedOverlayController(
                 view?.setQueue(queue(settings))
                 view?.gauge = gauge()
                 window?.setSignals(iconSignals(settings))
+                if (alerted && settings.droplet) newest(settings)?.let { view?.drip(it.color) }
             }
         }
         scope.launch {
@@ -214,7 +221,11 @@ class LedOverlayController(
 
     private fun dispatch(event: Event) {
         val now = SystemClock.elapsedRealtime()
-        when (session.on(event, allowed(), !power.isInteractive, now)) {
+        val before = session.phase
+        val allowed = allowed(log = event == Event.SCREEN_OFF || event == Event.NEW_SIGNAL)
+        val action = session.on(event, allowed, !power.isInteractive, now)
+        logChange(event, before)
+        when (action) {
             Action.NONE -> Unit
             Action.PROBE -> probe()
             Action.SHOW -> show()
@@ -246,7 +257,20 @@ class LedOverlayController(
         dispatch(Event.MOVED)
     }
 
-    private fun allowed(): Boolean {
+    private fun logChange(event: Event, before: Phase) {
+        if (session.phase == before) return
+        when {
+            session.phase == Phase.LIT -> log.add(LogEvent.LIT)
+            session.phase == Phase.COVERED -> log.add(LogEvent.COVERED)
+            event == Event.MOVED -> log.add(LogEvent.MOVED)
+            before != Phase.LIT -> Unit
+            event == Event.TIMED_OUT -> log.add(LogEvent.TIME_LIMIT)
+            event == Event.WAKE_FAILED -> log.add(LogEvent.WAKE_FAILED)
+            else -> log.add(LogEvent.ENDED)
+        }
+    }
+
+    private fun allowed(log: Boolean = false): Boolean {
         val settings = settingsFlow.value ?: return false
         val clock = Calendar.getInstance()
         val conditions = Conditions(
@@ -256,8 +280,12 @@ class LedOverlayController(
             minuteOfDay = clock.get(Calendar.HOUR_OF_DAY) * 60 + clock.get(Calendar.MINUTE),
             inCall = inCall(audio.mode),
         )
-        return blockReason(settings, conditions) == null
+        val reason = blockReason(settings, conditions)
+        if (log) reason?.logEvent?.let { this.log.add(it) }
+        return reason == null
     }
+
+    private fun newest(settings: LedSettings) = queue(settings).maxByOrNull { it.postTime }
 
     /** The listener already drops notifications hidden by DND; the battery light has to follow too. */
     private fun queue(settings: LedSettings): List<LedSignal> {
@@ -298,6 +326,11 @@ class LedOverlayController(
         newView.split = settings.splitsLight
         newView.setQueue(queue(settings))
         newView.gauge = gauge()
+        newView.singleTap = settings.singleTapWakes
+        // On the first frame that can be seen, not on the ones while the screen is still off.
+        if (settings.droplet) {
+            newest(settings)?.let { main.postDelayed({ newView.drip(it.color) }, FIRST_DRAW_TIMEOUT_MS) }
+        }
         // Wake the panel only after the black window has been drawn. Otherwise the lock screen
         // flashes first, most visibly on HyperOS. The second call is for systems that don't draw
         // windows while the screen is off.

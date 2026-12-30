@@ -57,6 +57,12 @@ data class LedSettings(
     val darkIcons: Boolean = false,
     /** Tapping such an icon shows the message, even on a locked phone. */
     val readMessages: Boolean = false,
+    /** A drop of light falls from the camera when a notification arrives. */
+    val droplet: Boolean = false,
+    /** One tap on the dark screen is enough to wake the phone. */
+    val singleTapWakes: Boolean = false,
+    /** Unlocking the phone counts as having seen everything that was waiting. */
+    val forgetOnUnlock: Boolean = false,
 ) {
     /** Whether several lights show at the same time, each on its own part of the line. */
     val splitsLight: Boolean get() = queueMode == QueueMode.SPLIT && appearance.isLine

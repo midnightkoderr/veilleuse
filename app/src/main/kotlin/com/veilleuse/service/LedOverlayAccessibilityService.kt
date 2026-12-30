@@ -22,7 +22,7 @@ class LedOverlayAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         controller?.stop()
         val app = application as VeilleuseApp
-        controller = LedOverlayController(this, app.ledState, app.settings.settings, app.draftLook, messages)
+        controller = LedOverlayController(this, app.ledState, app.settings.settings, app.draftLook, messages, app.log)
             .also { it.start() }
     }
 

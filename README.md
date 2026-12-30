@@ -33,6 +33,7 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 - Pure black overlay on the lock screen and AOD, with double-tap to wake.
 
 **Setup**
+- An event log that explains why the light did or didn't come on. It contains app names but no messages, and stays in memory.
 - A guided checklist for notification access, accessibility overlay, turning the screen on, battery optimization exemption, and OEM-specific settings.
 - A test button that shows the light at once, in its real place above the app. Any change to the look shows it as well. If the phone is locked during the test, the light also shows on the dark screen.
 

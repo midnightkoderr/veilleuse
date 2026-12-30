@@ -36,6 +36,9 @@ internal fun LedSettings.toJson(): String = JSONObject()
     .put("lightOnMove", lightOnMove)
     .put("darkIcons", darkIcons)
     .put("readMessages", readMessages)
+    .put("droplet", droplet)
+    .put("singleTapWakes", singleTapWakes)
+    .put("forgetOnUnlock", forgetOnUnlock)
     .put(
         "appRules",
         JSONObject().also { all ->
@@ -101,6 +104,9 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
         lightOnMove = o.optBoolean("lightOnMove", d.lightOnMove),
         darkIcons = o.optBoolean("darkIcons", d.darkIcons),
         readMessages = o.optBoolean("readMessages", d.readMessages),
+        droplet = o.optBoolean("droplet", d.droplet),
+        singleTapWakes = o.optBoolean("singleTapWakes", d.singleTapWakes),
+        forgetOnUnlock = o.optBoolean("forgetOnUnlock", d.forgetOnUnlock),
         appRules = o.optJSONObject("appRules")?.let { all ->
             all.keys().asSequence().mapNotNull { packageName ->
                 all.optJSONObject(packageName)?.let { rule ->

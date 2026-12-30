@@ -2,6 +2,7 @@ package com.veilleuse
 
 import android.app.Application
 import com.veilleuse.core.Appearance
+import com.veilleuse.core.EventLog
 import com.veilleuse.core.LedStateManager
 import com.veilleuse.core.testSignal
 import com.veilleuse.data.AppColors
@@ -30,6 +31,7 @@ class VeilleuseApp : Application() {
     private var test: Job? = null
 
     val ledState = LedStateManager()
+    val log = EventLog()
 
     /** The look while a slider is moving, before it is saved. The real light shows it live. */
     val draftLook = MutableStateFlow<Appearance?>(null)

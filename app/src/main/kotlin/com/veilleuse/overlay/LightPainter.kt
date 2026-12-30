@@ -12,6 +12,7 @@ import android.graphics.SweepGradient
 import com.veilleuse.core.Appearance
 import com.veilleuse.core.BlinkPattern
 import com.veilleuse.core.Box
+import com.veilleuse.core.Droplet
 import com.veilleuse.core.EdgeShape
 import com.veilleuse.core.Gauge
 import com.veilleuse.core.GaugeSign
@@ -75,6 +76,31 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
             else -> drawCornerDot(canvas, color, level)
         }
         canvas.restoreToCount(save)
+    }
+
+    /** Where a drop leaves the light, or null for lights at the edge of the screen. */
+    private val dropStart: Point? = when (look.style) {
+        LedStyle.DIODE -> diodeCenter(look, screen)
+        LedStyle.CUTOUT_RING -> ringBox(look, screen).let { Point((it.left + it.right) / 2, it.bottom) }
+        LedStyle.EDGE -> null
+    }
+
+    fun drawDroplet(canvas: Canvas, drop: Droplet, color: Int, shift: Point) {
+        val start = dropStart ?: return
+        val x = start.x + shift.x
+        val top = start.y + shift.y
+        val y = top + drop.y * DROP_DP * screen.density
+        val radius = drop.size * DROP_RADIUS_DP * screen.density
+        fill.shader = null
+        fill.color = withAlpha(color, drop.level * 0.2f)
+        canvas.drawCircle(x, y, radius * 1.7f, fill)
+        fill.color = withAlpha(color, drop.level)
+        canvas.drawCircle(x, y, radius, fill)
+        if (drop.neck > 0) {
+            stroke.strokeWidth = radius * drop.neck
+            stroke.color = withAlpha(color, drop.level)
+            canvas.drawLine(x, top, x, y, stroke)
+        }
     }
 
     /** Fills the line up to the fraction of the [gauge]. [progress] moves a gauge without a fraction. */
@@ -305,6 +331,9 @@ class LightPainter(private val look: Appearance, private val screen: Screen) {
 
         const val HUES = 36
 
+        /** Ends just above the icons of the dark screen. */
+        const val DROP_DP = 36f
+        const val DROP_RADIUS_DP = 4f
         const val MIN_SIGN_DP = 8f
         const val LABEL_DP = 12f
 

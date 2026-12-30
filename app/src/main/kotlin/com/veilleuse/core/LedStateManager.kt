@@ -13,6 +13,8 @@ data class LedState(
     val signals: List<LedSignal> = emptyList(),
     val alertId: Int = 0,
     val transfers: List<Transfer> = emptyList(),
+    /** Notifications the user has seen, with the time they were posted. An update makes them new again. */
+    val seen: Map<String, Long> = emptyMap(),
 ) {
     val testing: Boolean get() = signals.any { it.source == SignalSource.TEST }
 
@@ -62,6 +64,12 @@ class LedStateManager {
         )
     }
 
+    /** Ends all lights that came from notifications, until something new happens. */
+    fun markSeen() = _state.update { old ->
+        val (own, others) = old.signals.partition { it.source in OWN_SOURCES }
+        old.copy(signals = own, seen = old.seen + others.associate { it.key to it.postTime })
+    }
+
     fun removeTest() = _state.update { old ->
         old.copy(signals = old.signals.filterNot { it.source == SignalSource.TEST })
     }
@@ -73,7 +81,10 @@ class LedStateManager {
     ) = _state.update { old ->
         val before = old.transfers.associateBy { it.key }
         old.copy(
-            signals = sorted(old.signals.filter { it.source in OWN_SOURCES } + signals),
+            signals = sorted(
+                old.signals.filter { it.source in OWN_SOURCES } + signals.filter { old.seen[it.key] != it.postTime },
+            ),
+            seen = old.seen.filterKeys { key -> signals.any { it.key == key } },
             // One that hasn't moved since keeps its time, or a paused download would never go away.
             transfers = transfers.map { new ->
                 val same = before[new.key]?.takeIf { it.fraction == new.fraction }

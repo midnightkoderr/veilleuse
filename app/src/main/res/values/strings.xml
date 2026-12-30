@@ -164,11 +164,39 @@
     <string name="send">Send</string>
     <string name="reply_sent">Reply sent</string>
     <string name="reply_gone">This message can\'t be answered any more.</string>
+    <string name="droplet">Droplet</string>
+    <string name="droplet_text">A drop of light falls from the camera or the diode when a notification arrives</string>
+    <string name="single_tap">Wake with one tap</string>
+    <string name="single_tap_text">Otherwise a double tap wakes the phone, which is safer in a pocket</string>
     <string name="more_light">More light</string>
     <string name="while_using">While using the phone</string>
     <string name="while_using_text">The light also shows above your apps</string>
     <string name="light_on_move">When the phone is moved</string>
     <string name="light_on_move_text">After the time limit, waiting notifications light up again for half a minute, at most every five minutes</string>
+
+    <string name="forget_on_unlock">Forget after unlocking</string>
+    <string name="forget_on_unlock_text">Only notifications that arrive after you last unlocked the phone light up</string>
+
+    <!-- Event log -->
+    <string name="log">Event log</string>
+    <string name="log_text">Shows why the light did or didn\'t come on. It contains no messages and is forgotten when the app closes.</string>
+    <string name="log_empty">Nothing has happened yet.</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_connected">Notification access connected</string>
+    <string name="log_disconnected">Notification access lost</string>
+    <string name="log_lit">Light on</string>
+    <string name="log_time_limit">Light off: time limit reached</string>
+    <string name="log_covered">Dark: in a pocket or face down</string>
+    <string name="log_moved">The phone was moved</string>
+    <string name="log_wake_failed">The phone didn\'t let the light turn the screen on</string>
+    <string name="log_ended">Light off</string>
+    <string name="log_disabled">No light: switched off</string>
+    <string name="log_in_call">No light: during a call</string>
+    <string name="log_bedtime">No light: bedtime</string>
+    <string name="log_low_battery">No light: battery too low</string>
+    <string name="log_app_off">Skipped: this app may not blink</string>
+    <string name="log_silent">Skipped: silent notification</string>
+    <string name="log_dnd">Skipped: Do Not Disturb</string>
 
     <!-- Setup -->
     <string name="setup">Setup</string>

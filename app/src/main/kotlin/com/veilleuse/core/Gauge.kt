@@ -16,7 +16,7 @@ data class Transfer(
     val updatedAt: Long,
 )
 
-/** Only words of the system language's most common apps can be known, so the app decides if there are none. */
+/** The words are only known in a few languages. Without one of them, the kind of app decides. */
 fun transferSign(packageName: String, text: String): GaugeSign {
     val up = UPLOAD_WORDS.containsMatchIn(text)
     val down = DOWNLOAD_WORDS.containsMatchIn(text)
@@ -63,9 +63,12 @@ fun gaugeParts(fraction: Float, halfGap: Float): List<Pair<Float, Float>> {
 
 private const val STALE_MS = 3 * 60_000L
 
-private val UPLOAD_WORDS = Regex("upload|sending|hochladen|subiendo|envoi|enviando|अपलोड", RegexOption.IGNORE_CASE)
-private val DOWNLOAD_WORDS =
-    Regex("download|receiving|herunterladen|descargando|téléchargement|baixando|डाउनलोड", RegexOption.IGNORE_CASE)
+private val UPLOAD_WORDS =
+    Regex("upload|sending|hochladen|subiendo|envoi|enviando|अपलोड", RegexOption.IGNORE_CASE)
+private val DOWNLOAD_WORDS = Regex(
+    "download|receiving|herunterladen|descargando|téléchargement|baixando|डाउनलोड",
+    RegexOption.IGNORE_CASE,
+)
 private val UPLOADERS = setOf("com.google.android.apps.photos", "com.samsung.android.scloud")
 private val DOWNLOADERS = setOf(
     "com.android.vending",

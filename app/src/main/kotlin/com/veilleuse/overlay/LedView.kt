@@ -16,6 +16,7 @@ import com.veilleuse.core.LedSignal
 import com.veilleuse.core.LedStyle
 import com.veilleuse.core.Point
 import com.veilleuse.core.burnInShift
+import com.veilleuse.core.dropletAt
 import com.veilleuse.core.levelAt
 import com.veilleuse.core.wandered
 
@@ -58,6 +59,19 @@ class LedView(
             if (queue.isEmpty()) invalidate()
         }
 
+    /** Whether one tap is enough for waking the screen. */
+    var singleTap = false
+
+    private var dropColor = 0
+    private var dropSince = 0L
+
+    /** Lets a drop of light fall once. */
+    fun drip(color: Int) {
+        dropColor = color
+        dropSince = SystemClock.uptimeMillis()
+        invalidate()
+    }
+
     private var queue: List<LedSignal> = emptyList()
 
     /** What the current blink shows. */
@@ -84,6 +98,11 @@ class LedView(
         context,
         object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
+
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (singleTap) wakeRequested()
+                return singleTap
+            }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 wakeRequested()
@@ -171,6 +190,15 @@ class LedView(
         } else if (queue.isEmpty()) {
             gauge?.let { drawGauge(canvas, it) }
         }
+        if (dropSince > 0) {
+            val drop = dropletAt(SystemClock.uptimeMillis() - dropSince)
+            if (drop == null) {
+                dropSince = 0
+            } else {
+                painter().drawDroplet(canvas, drop, dropColor, shift)
+                postInvalidateOnAnimation()
+            }
+        }
         onFirstDraw?.let {
             onFirstDraw = null
             it()
@@ -215,7 +243,7 @@ class LedView(
         screenShape(this, width.toFloat(), height.toFloat()),
     ).also { painter = it }
 
-    // Single taps are swallowed on purpose, so that a pocket can't wake the phone.
+    // Without [singleTap], one tap does nothing, so that a pocket can't wake the phone.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         gestures.onTouchEvent(event)
