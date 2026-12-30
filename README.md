@@ -29,6 +29,10 @@ A realistic notification LED for AMOLED Android displays. Veilleuse draws a smal
 **Setup**
 - A guided checklist for notification access, accessibility overlay, battery optimization exemption, and OEM-specific settings.
 
+**App theme and icon**
+- OLED black (default), dark, light, or following the system. The light itself is always shown on pure black.
+- Six launcher icons to choose from, all with support for themed icons.
+
 **Backup**
 - Saves all settings and rules as a JSON file in a folder you choose. Older backups are kept.
 - Restores a backup from that folder, or imports one from anywhere. Broken or foreign files change nothing.
