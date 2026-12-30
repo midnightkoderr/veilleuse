@@ -29,6 +29,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -179,19 +180,21 @@ fun SliderRow(
     onChange: (Float) -> Unit,
 ) {
     var shown by remember(value) { mutableFloatStateOf(value) }
+    // Not rememberSliderState: it would ignore later changes of the value.
+    val state = remember(range) { SliderState(shown, trackRange = range) }
+    state.value = shown
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row {
             Text(stringResource(title), Modifier.weight(1f))
             Text(label(shown), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Slider(
-            value = shown.coerceIn(range),
+            state = state,
             onValueChange = {
                 shown = ((it / step).roundToInt() * step).coerceIn(range)
                 onPreview(shown)
             },
             onValueChangeFinished = { onChange(shown) },
-            valueRange = range,
         )
     }
 }
