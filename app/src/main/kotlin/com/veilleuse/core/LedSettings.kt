@@ -24,6 +24,7 @@ data class LedSettings(
     val enabled: Boolean = true,
     val defaultColor: Int = 0xFF2979FF.toInt(),
     val blink: Blink = Blink(),
+    val appearance: Appearance = Appearance(),
     val queueMode: QueueMode = QueueMode.CYCLE,
     /** Panel brightness while the light is showing, from 0.01 to 1. */
     val brightness: Float = 0.3f,

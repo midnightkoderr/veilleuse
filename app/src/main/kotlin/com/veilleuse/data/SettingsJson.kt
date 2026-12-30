@@ -1,6 +1,7 @@
 package com.veilleuse.data
 
 import com.veilleuse.core.AppRule
+import com.veilleuse.core.Appearance
 import com.veilleuse.core.Blink
 import com.veilleuse.core.KeywordRule
 import com.veilleuse.core.LedSettings
@@ -12,6 +13,7 @@ internal fun LedSettings.toJson(): String = JSONObject()
     .put("enabled", enabled)
     .put("defaultColor", defaultColor)
     .put("blink", blink.toJsonObject())
+    .put("appearance", appearance.toJsonObject())
     .put("queueMode", queueMode.name)
     .put("brightness", brightness.toDouble())
     .put("timeoutMinutes", timeoutMinutes)
@@ -67,6 +69,7 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
         enabled = o.optBoolean("enabled", d.enabled),
         defaultColor = o.optInt("defaultColor", d.defaultColor),
         blink = o.optJSONObject("blink")?.toBlink() ?: d.blink,
+        appearance = o.optJSONObject("appearance")?.toAppearance() ?: d.appearance,
         queueMode = o.optEnum("queueMode", d.queueMode),
         brightness = o.optDouble("brightness", d.brightness.toDouble()).toFloat().coerceIn(0.01f, 1f),
         timeoutMinutes = o.optInt("timeoutMinutes", d.timeoutMinutes),
@@ -115,6 +118,34 @@ private fun JSONObject.toBlink(): Blink {
         pattern = optEnum("pattern", d.pattern),
         onMs = optInt("onMs", d.onMs).coerceAtLeast(50),
         offMs = optInt("offMs", d.offMs).coerceAtLeast(0),
+    )
+}
+
+private fun Appearance.toJsonObject() = JSONObject()
+    .put("style", style.name)
+    .put("sizeDp", sizeDp.toDouble())
+    .put("x", x.toDouble())
+    .put("y", y.toDouble())
+    .put("ringOffsetXDp", ringOffsetXDp.toDouble())
+    .put("ringOffsetYDp", ringOffsetYDp.toDouble())
+    .put("ringGapDp", ringGapDp.toDouble())
+    .put("ringStrokeDp", ringStrokeDp.toDouble())
+    .put("edgeShape", edgeShape.name)
+
+private fun JSONObject.toAppearance(): Appearance {
+    val d = Appearance()
+    fun float(name: String, default: Float, range: ClosedFloatingPointRange<Float>) =
+        optDouble(name, default.toDouble()).toFloat().coerceIn(range)
+    return Appearance(
+        style = optEnum("style", d.style),
+        sizeDp = float("sizeDp", d.sizeDp, Appearance.SIZE_DP),
+        x = float("x", d.x, 0f..1f),
+        y = float("y", d.y, 0f..1f),
+        ringOffsetXDp = float("ringOffsetXDp", d.ringOffsetXDp, Appearance.RING_OFFSET_DP),
+        ringOffsetYDp = float("ringOffsetYDp", d.ringOffsetYDp, Appearance.RING_OFFSET_DP),
+        ringGapDp = float("ringGapDp", d.ringGapDp, Appearance.RING_GAP_DP),
+        ringStrokeDp = float("ringStrokeDp", d.ringStrokeDp, Appearance.RING_STROKE_DP),
+        edgeShape = optEnum("edgeShape", d.edgeShape),
     )
 }
 
