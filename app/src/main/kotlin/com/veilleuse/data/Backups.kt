@@ -64,7 +64,7 @@ class Backups(context: Context, private val settings: SettingsRepository) {
         val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME)
         val files = checked {
             resolver.query(children, columns, null, null, null)?.use { rows ->
-                buildList {
+                buildList<BackupFile> {
                     while (rows.moveToNext()) {
                         val uri = DocumentsContract.buildDocumentUriUsingTree(folder, rows.getString(0))
                         add(BackupFile(uri, rows.getString(1).orEmpty()))
