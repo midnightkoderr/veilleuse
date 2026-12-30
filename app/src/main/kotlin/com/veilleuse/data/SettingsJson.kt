@@ -67,28 +67,28 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
     val d = LedSettings()
     return LedSettings(
         enabled = o.optBoolean("enabled", d.enabled),
-        defaultColor = o.optInt("defaultColor", d.defaultColor),
+        defaultColor = o.optColor("defaultColor") ?: d.defaultColor,
         blink = o.optJSONObject("blink")?.toBlink() ?: d.blink,
         appearance = o.optJSONObject("appearance")?.toAppearance() ?: d.appearance,
         queueMode = o.optEnum("queueMode", d.queueMode),
-        brightness = o.optDouble("brightness", d.brightness.toDouble()).toFloat().coerceIn(0.01f, 1f),
-        timeoutMinutes = o.optInt("timeoutMinutes", d.timeoutMinutes),
+        brightness = o.optFloat("brightness", d.brightness, LedSettings.BRIGHTNESS),
+        timeoutMinutes = o.optInt("timeoutMinutes", d.timeoutMinutes).coerceIn(LedSettings.TIMEOUT_MINUTES),
         ignoreSilent = o.optBoolean("ignoreSilent", d.ignoreSilent),
         respectDnd = o.optBoolean("respectDnd", d.respectDnd),
         pocketDetection = o.optBoolean("pocketDetection", d.pocketDetection),
         bedtimeEnabled = o.optBoolean("bedtimeEnabled", d.bedtimeEnabled),
-        bedtimeStart = o.optInt("bedtimeStart", d.bedtimeStart),
-        bedtimeEnd = o.optInt("bedtimeEnd", d.bedtimeEnd),
-        minBatteryPercent = o.optInt("minBatteryPercent", d.minBatteryPercent),
+        bedtimeStart = o.optInt("bedtimeStart", d.bedtimeStart).coerceIn(LedSettings.MINUTE_OF_DAY),
+        bedtimeEnd = o.optInt("bedtimeEnd", d.bedtimeEnd).coerceIn(LedSettings.MINUTE_OF_DAY),
+        minBatteryPercent = o.optInt("minBatteryPercent", d.minBatteryPercent).coerceIn(LedSettings.PERCENT),
         lowBatteryLight = o.optBoolean("lowBatteryLight", d.lowBatteryLight),
-        lowBatteryPercent = o.optInt("lowBatteryPercent", d.lowBatteryPercent),
+        lowBatteryPercent = o.optInt("lowBatteryPercent", d.lowBatteryPercent).coerceIn(LedSettings.PERCENT),
         chargingLight = o.optBoolean("chargingLight", d.chargingLight),
         appRules = o.optJSONObject("appRules")?.let { all ->
             all.keys().asSequence().mapNotNull { packageName ->
                 all.optJSONObject(packageName)?.let { rule ->
                     packageName to AppRule(
                         enabled = rule.optBoolean("enabled", true),
-                        color = rule.optColor(),
+                        color = rule.optColor("color"),
                         blink = rule.optJSONObject("blink")?.toBlink(),
                     )
                 }
@@ -99,7 +99,7 @@ internal fun ledSettingsFromJson(json: String): LedSettings {
                 KeywordRule(
                     text = rule.optString("text", ""),
                     target = rule.optEnum("target", KeywordRule("").target),
-                    color = rule.optColor(),
+                    color = rule.optColor("color"),
                     blink = rule.optJSONObject("blink")?.toBlink(),
                 )
             }
@@ -116,8 +116,8 @@ private fun JSONObject.toBlink(): Blink {
     val d = Blink()
     return Blink(
         pattern = optEnum("pattern", d.pattern),
-        onMs = optInt("onMs", d.onMs).coerceAtLeast(50),
-        offMs = optInt("offMs", d.offMs).coerceAtLeast(0),
+        onMs = optInt("onMs", d.onMs).coerceIn(Blink.ON_MS),
+        offMs = optInt("offMs", d.offMs).coerceIn(Blink.OFF_MS),
     )
 }
 
@@ -135,7 +135,7 @@ private fun Appearance.toJsonObject() = JSONObject()
 private fun JSONObject.toAppearance(): Appearance {
     val d = Appearance()
     fun float(name: String, default: Float, range: ClosedFloatingPointRange<Float>) =
-        optDouble(name, default.toDouble()).toFloat().coerceIn(range)
+        optFloat(name, default, range)
     return Appearance(
         style = optEnum("style", d.style),
         sizeDp = float("sizeDp", d.sizeDp, Appearance.SIZE_DP),
@@ -149,7 +149,16 @@ private fun JSONObject.toAppearance(): Appearance {
     )
 }
 
-private fun JSONObject.optColor(): Int? = if (has("color")) optInt("color") else null
+/** The light is never see-through, so any alpha value in the file is ignored. */
+private fun JSONObject.optColor(name: String): Int? = (opt(name) as? Number)?.let { it.toInt() or OPAQUE }
+
+private const val OPAQUE = 0xFF shl 24
+
+/** A NaN would pass [coerceIn] and could not be saved again. */
+private fun JSONObject.optFloat(name: String, default: Float, range: ClosedFloatingPointRange<Float>): Float {
+    val value = optDouble(name, default.toDouble()).toFloat()
+    return if (value.isNaN()) default else value.coerceIn(range)
+}
 
 private inline fun <reified T : Enum<T>> JSONObject.optEnum(name: String, default: T): T {
     val value = optString(name, "")

@@ -7,7 +7,12 @@ data class Blink(
     val pattern: BlinkPattern = BlinkPattern.PULSE,
     val onMs: Int = 600,
     val offMs: Int = 2400,
-)
+) {
+    companion object {
+        val ON_MS = 50..10_000
+        val OFF_MS = 0..60_000
+    }
+}
 
 /** Declared from the most to the least important; the queue is sorted in this order. */
 enum class SignalSource { KEYWORD_RULE, NOTIFICATION, BATTERY }

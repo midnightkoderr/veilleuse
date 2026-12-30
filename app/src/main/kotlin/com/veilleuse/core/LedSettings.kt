@@ -43,4 +43,11 @@ data class LedSettings(
     val chargingLight: Boolean = false,
     val appRules: Map<String, AppRule> = emptyMap(),
     val keywordRules: List<KeywordRule> = emptyList(),
-)
+) {
+    companion object {
+        val BRIGHTNESS = 0.01f..1f
+        val TIMEOUT_MINUTES = 0..24 * 60
+        val MINUTE_OF_DAY = 0..<24 * 60
+        val PERCENT = 0..100
+    }
+}
