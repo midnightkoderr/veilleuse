@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
 
+    <!-- Lets the setup screen ask for the exemption with one tap. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- Makes the icons of launcher apps readable, without QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
